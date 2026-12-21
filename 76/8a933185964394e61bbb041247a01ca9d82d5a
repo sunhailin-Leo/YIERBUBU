@@ -1,0 +1,28 @@
+README.md
+  s_e9a16d993ea8bc::t_5e35f59df8a2eb 161
+src/main.ts
+  s_e9a16d993ea8bc::t_5e35f59df8a2eb 1631-1633
+src/aiTeam.ts
+  s_e9a16d993ea8bc::t_5e35f59df8a2eb 17,25,33,35-36,39,48-53
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_5e35f59df8a2eb 480-481,487,490,494,498,507,526
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "768a933185964394e61bbb041247a01ca9d82d5a",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_5e35f59df8a2eb": 68
+  }
+}
