@@ -1,0 +1,42 @@
+src-tauri/src/ai/sessions.rs
+  s_e9a16d993ea8bc::t_752a7b9b719e5e 89,242-244
+  s_e9a16d993ea8bc::t_8928a1c9688282 258-262,272-279
+  s_e9a16d993ea8bc::t_1e7f7103d7ac19 246-250,415-417
+  s_e9a16d993ea8bc::t_4fefcf6ae3ed43 17,43-45,56-58,83,85-88,142,146-147,155-156,158-159,171,245,251-257,298,326,367-383,386,388,403-406
+  s_e9a16d993ea8bc::t_d31a408e11ee10 143,148-154,157,299,327
+  s_e9a16d993ea8bc::t_a400337cb464b5 144-145
+docs/ai-hooks.md
+  s_e9a16d993ea8bc::t_a9fd8b38451985 28,30,35-36,43-58
+  s_e9a16d993ea8bc::t_3e52752ab0b1bc 59
+src-tauri/src/ai/tests.rs
+  s_e9a16d993ea8bc::t_d31a408e11ee10 34-37,41,52-55,172-178,181-185,190-191,203,210-214,225-228,235-240,247-248,302,305,323,358-377,384,394,403,405-408
+  s_e9a16d993ea8bc::t_1e7f7103d7ac19 179-180,186-189,192-202,204-209,215-224,229-234,241-246,378-383,385-393,395-402,404
+scripts/ai-hook.mjs
+  s_e9a16d993ea8bc::t_752a7b9b719e5e 24-25,72-110,114-116,130-134
+  s_e9a16d993ea8bc::t_4fefcf6ae3ed43 16,23,40-63,67-70,122-129,135-143,159-163
+  s_e9a16d993ea8bc::t_e0910067a08439 71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "4c2736dcd777e48cb1d329f4ff8b68970cdf3d95",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1e7f7103d7ac19": 70,
+    "t_4fefcf6ae3ed43": 70,
+    "t_752a7b9b719e5e": 70,
+    "t_8928a1c9688282": 70,
+    "t_a9fd8b38451985": 70,
+    "t_d31a408e11ee10": 70
+  }
+}
