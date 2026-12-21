@@ -1,0 +1,54 @@
+src/overEarHeadphones.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 8,11,16,19
+src/airpodsMax.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 120-138,144,147-148,153-165,210-217,433,438-450,452-453
+src/main.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 41-42,183,186,223,226
+src-tauri/src/desktop.rs
+  s_e9a16d993ea8bc::t_21259ba1600dd4 1066,1069,2012,2017,2113,2116,2284,2287,3693-3696,3831-3834,3843-3846
+scripts/check-headphones.mjs
+  s_e9a16d993ea8bc::t_21259ba1600dd4 48
+src/idleActions.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 15-16,46,49,135,138,650,653,687-690,699-702
+pet-menu.html
+  s_e9a16d993ea8bc::t_21259ba1600dd4 45,51
+src/cheekPinch.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 714-715,821
+src/drumstick.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 276-282,285,379-384
+README.md
+  s_e9a16d993ea8bc::t_21259ba1600dd4 153-154,163
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_21259ba1600dd4 740
+src/bearScene.ts
+  s_e9a16d993ea8bc::t_f7f9fccf7880a5 707,1158
+  s_e9a16d993ea8bc::t_21259ba1600dd4 25-26,257-272,486,489,497,527,538,545,591,593,696-698,724,1152,1155,1411-1412,1417-1418
+scripts/check-character-actions.mjs
+  s_e9a16d993ea8bc::t_21259ba1600dd4 370,372-373,386,389,391
+src/cola.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 1-380
+src/characters/builtin/actions.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 19,22,71-79,92-100
+src/cookie.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 1-354
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "254490023aecc1129b11b3902d77e3a862768ad9",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_21259ba1600dd4": 80,
+    "t_f7f9fccf7880a5": 80
+  }
+}
