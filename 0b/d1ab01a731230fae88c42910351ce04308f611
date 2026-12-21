@@ -1,0 +1,38 @@
+src/petMenu.ts
+  s_e9a16d993ea8bc::t_c1783e4ce08576 23
+README.md
+  s_e9a16d993ea8bc::t_107533c56956fc 155
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_107533c56956fc 292-313,1318-1321
+src/main.ts
+  s_e9a16d993ea8bc::t_c1783e4ce08576 58,298,1074,2731-2734,2737-2738,2745,2795
+src/reactions.ts
+  s_e9a16d993ea8bc::t_107533c56956fc 148,167-169
+  s_e9a16d993ea8bc::t_549c41f304d931 1-147,149-166,170-176
+pet-menu.html
+  s_e9a16d993ea8bc::t_c1783e4ce08576 40-51
+src-tauri/src/desktop.rs
+  s_e9a16d993ea8bc::t_107533c56956fc 3696-3708
+  s_e9a16d993ea8bc::t_c1783e4ce08576 2022-2028,2030,2114-2118,2288-2292
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "0bd1ab01a731230fae88c42910351ce04308f611",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_107533c56956fc": 65,
+    "t_549c41f304d931": 65,
+    "t_c1783e4ce08576": 65
+  }
+}
