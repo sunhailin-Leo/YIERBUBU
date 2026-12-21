@@ -1,0 +1,47 @@
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_218bc1e101e676 523-530,534,536-537,551-566
+  s_e9a16d993ea8bc::t_ccf17c9616ee42 531
+  s_e9a16d993ea8bc::t_f6218459a69c7b 533
+src/main.ts
+  s_e9a16d993ea8bc::t_142b20923f57d8 1544-1547,1633-1669,2830
+  s_e9a16d993ea8bc::t_9bf77fc5aee86a 59,183,218-220
+src/teamScene.ts
+  s_e9a16d993ea8bc::t_caf7a342dd0c4b 1-11,18-42,47,49,51-74,76,85-92,97-99,101-106,110-111,113-122,124,126-129,132-133,135-139,141-154,157-184
+  s_e9a16d993ea8bc::t_bb2e71d18879a2 12-17,43,45-46,48,50,75,77-81,84,93-96,100,107-109,112,123,125,131,155-156
+  s_e9a16d993ea8bc::t_218bc1e101e676 44,82-83,130,134,140
+README.md
+  s_e9a16d993ea8bc::t_218bc1e101e676 161,163
+src/aiTeam.ts
+  s_e9a16d993ea8bc::t_ccf17c9616ee42 60-62
+  s_e9a16d993ea8bc::t_ff7ab44725b0bd 1-12,23,28,33-35,39-40,42-49,53-54,58,65,67-72,74
+src/idleActions.ts
+  s_e9a16d993ea8bc::t_9bf77fc5aee86a 7,51-53,144,650,713
+src/characters/builtin/runtime.ts
+  s_e9a16d993ea8bc::t_9bf77fc5aee86a 14,112-113
+  s_e9a16d993ea8bc::t_8f2498cb83a87c 114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "9e3f661ccbcb8296ff8d00d390e0a7678dfcd3ad",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_142b20923f57d8": 80,
+    "t_218bc1e101e676": 80,
+    "t_9bf77fc5aee86a": 80,
+    "t_bb2e71d18879a2": 80,
+    "t_caf7a342dd0c4b": 80,
+    "t_ccf17c9616ee42": 80,
+    "t_ff7ab44725b0bd": 80
+  }
+}
