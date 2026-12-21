@@ -1,0 +1,23 @@
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_bc0d12c8d0e2eb 482-486
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "605764411e3d06d6c7deb05339d5c203c097fc25",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_bc0d12c8d0e2eb": 70,
+    "t_e4b4b5ef0a2922": 70
+  }
+}
