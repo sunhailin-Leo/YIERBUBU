@@ -1,0 +1,21 @@
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_0493515a11de99 516-543
+src/aiReminders.ts
+  s_e9a16d993ea8bc::t_256e11d9d02ae7 107-110,112,119-121,126-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "a11c7d17538ce8b55f771464d1ecc0a976edc886",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  }
+}
