@@ -1,0 +1,30 @@
+docs/ai-hooks.md
+  s_e9a16d993ea8bc::t_3ed5be51d2a383 36-37
+src-tauri/src/ai/tests.rs
+  s_e9a16d993ea8bc::t_e8a70a485f602c 38-39,46-47,53,63-67,72-74
+  s_e9a16d993ea8bc::t_3ed5be51d2a383 30-37,40-45,48-50,57
+  s_e9a16d993ea8bc::t_699a8745ac4cc6 29
+src-tauri/src/ai/sessions.rs
+  s_e9a16d993ea8bc::t_3ed5be51d2a383 27-31
+  s_e9a16d993ea8bc::t_e8a70a485f602c 26,46-53,59-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "7b54482eef9fe80ef6a34502a3e349b7326a3d4b",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3ed5be51d2a383": 78,
+    "t_e8a70a485f602c": 78
+  }
+}
