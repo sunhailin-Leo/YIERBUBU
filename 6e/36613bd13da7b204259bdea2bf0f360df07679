@@ -1,0 +1,33 @@
+README.md
+  s_e9a16d993ea8bc::t_27eeaf5399e79b 175-176
+settings.html
+  s_e9a16d993ea8bc::t_27eeaf5399e79b 112-120
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_dcfa3aa01f958b 293-295,297,300,329,343,345-346,377-385,446-453,1077-1078,1190-1192,1199-1208,1211-1213
+src/aiSettings.ts
+  s_e9a16d993ea8bc::t_dcfa3aa01f958b 20,36
+  s_e9a16d993ea8bc::t_27eeaf5399e79b 2-3,10-11,13-19,21,25-27,29,31-35,38,44,60,63,73-77
+src/aiReminders.ts
+  s_e9a16d993ea8bc::t_27eeaf5399e79b 6-8,19-23,81-82,122-124,126,128
+  s_e9a16d993ea8bc::t_dcfa3aa01f958b 125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "6e36613bd13da7b204259bdea2bf0f360df07679",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_27eeaf5399e79b": 68,
+    "t_dcfa3aa01f958b": 68
+  }
+}
