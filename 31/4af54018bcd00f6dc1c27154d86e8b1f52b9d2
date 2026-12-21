@@ -1,0 +1,22 @@
+src-tauri/src/main.rs
+  s_e9a16d993ea8bc::t_ba503c2cea6a80 66-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "314af54018bcd00f6dc1c27154d86e8b1f52b9d2",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_ba503c2cea6a80": 80
+  }
+}
