@@ -1,0 +1,29 @@
+src/bearScene.ts
+  s_e9a16d993ea8bc::t_4897e1aac365c3 1248-1249,1251
+  s_e9a16d993ea8bc::t_94e1e67550e4e7 283,1136,1243,1289
+  s_e9a16d993ea8bc::t_7b5fdf486fc8d0 1133-1135,1288
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_94e1e67550e4e7 299-301,304-307,322
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "3aedf8692b0a0bceed3818e46d200a6eac48e5df",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_4897e1aac365c3": 78,
+    "t_7b5fdf486fc8d0": 78,
+    "t_7f7c61cf7d2405": 78,
+    "t_94e1e67550e4e7": 78
+  }
+}
