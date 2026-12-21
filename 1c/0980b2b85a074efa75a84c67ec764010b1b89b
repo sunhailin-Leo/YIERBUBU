@@ -1,0 +1,48 @@
+src/settings.css
+  s_e9a16d993ea8bc::t_c15b6c71df1f82 501-521
+src/main.ts
+  s_e9a16d993ea8bc::t_717eb687235f08 2,309-310,1076,2640,2688,2690,2795
+src/aiReminders.ts
+  s_e9a16d993ea8bc::t_717eb687235f08 24-28,51,78-86,132
+  s_e9a16d993ea8bc::t_473ca838acea86 1-23,29-50,52-77,87-131,133-166
+src/aiSettings.ts
+  s_e9a16d993ea8bc::t_2634ce27fbb595 1-56
+README.md
+  s_e9a16d993ea8bc::t_a2bb85f0c9ed56 169-176
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_8aa3d560c79359 296,330
+  s_e9a16d993ea8bc::t_a2bb85f0c9ed56 293-295,297-299
+  s_e9a16d993ea8bc::t_717eb687235f08 347-349
+  s_e9a16d993ea8bc::t_0e24db5bbd281d 174-177,327-329,331-346,350-366,1046-1050,1157-1172
+index.html
+  s_e9a16d993ea8bc::t_46889804ec4fa5 36
+settings.html
+  s_e9a16d993ea8bc::t_e997735842742a 107-118
+src/settings.ts
+  s_e9a16d993ea8bc::t_12735320d7f285 2,564,628
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "1c0980b2b85a074efa75a84c67ec764010b1b89b",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0e24db5bbd281d": 65,
+    "t_2634ce27fbb595": 65,
+    "t_473ca838acea86": 65,
+    "t_717eb687235f08": 65,
+    "t_8aa3d560c79359": 65,
+    "t_a2bb85f0c9ed56": 65,
+    "t_c15b6c71df1f82": 65
+  }
+}
