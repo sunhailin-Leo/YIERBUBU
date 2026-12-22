@@ -1,0 +1,27 @@
+src/aiTeam.ts
+  s_e9a16d993ea8bc::t_011c21c6c40e10 2-4
+  s_e9a16d993ea8bc::t_4efce87e3b98d8 72,74-75
+  s_e9a16d993ea8bc::t_4b858745700e55 66,76-81
+scripts/check-character-actions.mjs
+  s_e9a16d993ea8bc::t_996eaa99e253ef 466-504
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_d2ec65adc9e2a4 531-534,826,828-845
+src/main.ts
+  s_e9a16d993ea8bc::t_39b35a758af9a7 1432,1443,1658-1667
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "6c65bb2146f6d2a495f993ce85bbbf8b6e4197c6",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  }
+}
