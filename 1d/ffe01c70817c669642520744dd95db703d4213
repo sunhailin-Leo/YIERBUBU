@@ -1,0 +1,27 @@
+src/aiGestures.ts
+  s_e9a16d993ea8bc::t_e6aabb5ba53ab9 66,68,73-74,143-144
+scripts/check-character-actions.mjs
+  s_e9a16d993ea8bc::t_71a8f28fc2e6e6 31-43
+src/aiMotion.ts
+  s_e9a16d993ea8bc::t_e6aabb5ba53ab9 38-40,42-45,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "1dffe01c70817c669642520744dd95db703d4213",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_71a8f28fc2e6e6": 85,
+    "t_e6aabb5ba53ab9": 85
+  }
+}
