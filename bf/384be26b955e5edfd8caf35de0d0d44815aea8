@@ -1,0 +1,26 @@
+src-tauri/src/ai/listener_tests.rs
+  s_e9a16d993ea8bc::t_80f58a54af1be7 1-15,20-29,33-34,38-51
+  s_e9a16d993ea8bc::t_774d847908e9cb 16-19,35-37
+  s_e9a16d993ea8bc::t_ef9bd4563a743f 30-32
+src-tauri/src/ai/mod.rs
+  s_e9a16d993ea8bc::t_ef9bd4563a743f 31,34,57,61-62,64
+  s_e9a16d993ea8bc::t_774d847908e9cb 132-136
+  s_e9a16d993ea8bc::t_80f58a54af1be7 2-3,12,26-29,56,58-60,63,65,83,93,112,251
+  s_e9a16d993ea8bc::t_56caed5e003977 30,66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "bf384be26b955e5edfd8caf35de0d0d44815aea8",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  }
+}
