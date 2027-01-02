@@ -18,6 +18,37 @@ type Beat = 'blink' | 'look' | 'nap' | 'touch' | 'pinch' | 'welcome' | 'glance';
 const envelope = (p: number) => Math.sin(Math.PI / 2 * Math.max(0, Math.min(1, p * 4, (1 - p) * 3))) ** 2;
 const moods = () => ({ 一二: new Mood(), 布布: new Mood() });
 
+// Sample each pointer movement before the renderer coalesces it into the next frame.
+// Measure the return along the outward stroke so a long straight drag only counts once.
+class HeadStroke {
+  private peak = 0;
+  private dx = 0;
+  private dy = 0;
+  private returned = false;
+
+  constructor(private x: number, private y: number, private threshold: number) {}
+
+  move(x: number, y: number) {
+    const dx = x - this.x;
+    const dy = y - this.y;
+    const distance = Math.hypot(dx, dy);
+    if (this.peak >= this.threshold * 2 &&
+        (this.dx - dx) * this.dx + (this.dy - dy) * this.dy >= this.peak * this.threshold * 2) {
+      this.returned = true;
+    }
+    if (distance > this.peak) {
+      this.peak = distance;
+      this.dx = dx;
+      this.dy = dy;
+    }
+  }
+
+  result(duration: number) {
+    if (duration < 90 || this.peak < this.threshold) return;
+    return { direction: Math.sign(this.dx) || 1, returned: this.returned };
+  }
+}
+
 export class Director {
   enabled = false;
   pair = false;
@@ -104,16 +135,20 @@ export class Director {
     }
   }
 
-  touch(who: Character, now: number, pinch: boolean, direction: number) {
+  beginRub(x: number, y: number, width: number) {
+    if (this.enabled) return new HeadStroke(x, y, Math.max(3, Math.min(6, width * .009)));
+  }
+
+  touch(who: Character, now: number, pinch: boolean, direction: number, returned = false) {
     const mood = this.moods[who];
     mood.advance(now);
     mood.warmth = Math.max(0, Math.min(1, mood.warmth + (pinch ? -.2 : .4)));
     const kind = pinch ? 'pinch' : 'touch';
     if (now < this.cooldown[kind]) return;
-    if (this.lastTouch?.pinch === pinch && now - this.lastTouch.at <= 12_000) {
+    if ((!pinch && returned) || (this.lastTouch?.pinch === pinch && now - this.lastTouch.at <= 12_000)) {
       if (!pinch) this.history?.sample(who, now, true);
       this.lastTouch = undefined;
-      this.play(kind, now + 300, who === '一二' ? 1050 : 850, direction);
+      this.play(kind, now + 300, (who === '一二' ? 1050 : 850) + (pinch ? 0 : 300), direction);
     } else this.lastTouch = { at: now, pinch };
   }
 
@@ -211,9 +246,9 @@ export class Director {
         case 'touch':
           host.lid = (.65 + .3 * this.moods[who].warmth) * a;
           if (busy) break;
-          host.lean = who === '一二' ? beat.direction * (4 + 3 * affinity) * a : 0;
+          host.lean = who === '一二' ? beat.direction * (7 + 3 * affinity) * a : 0;
           host.tilt = host.lean * .7;
-          host.dip = who === '布布' ? 4 * a : 0;
+          host.dip = who === '布布' ? 6 * a : -2 * a;
       }
     }
     return { host, guest };

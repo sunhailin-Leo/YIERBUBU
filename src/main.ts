@@ -82,6 +82,7 @@ const petWindow = tauri?.window.getCurrentWindow();
 if (petWindow) document.documentElement.classList.add('desktop-pet');
 
 interface HeadRubGesture {
+  stroke?: ReturnType<Director['beginRub']>;
   started: number;
   travel?: number;
   pointerId: number;
@@ -1843,6 +1844,10 @@ async function startBearScene(
     if (event.pointerType !== 'mouse' || !inputEnabled) return;
     const gesture = cheekPinchGesture?.pointerId === event.pointerId ? cheekPinchGesture
       : headRubGesture?.pointerId === event.pointerId ? headRubGesture : null;
+    if (gesture?.stroke && (event.buttons & 1)) {
+      for (const point of event.getCoalescedEvents?.() ?? []) gesture.stroke.move(point.clientX, point.clientY);
+      gesture.stroke.move(event.clientX, event.clientY);
+    }
     // Capture and activity have already been handled for this frame.
     // A release must still end the gesture even with a pending sample.
     if (gesture?.sample?.pending && frameId !== null && (event.buttons & 1)) {
@@ -2120,7 +2125,10 @@ async function startBearScene(
       } else if (event.isPrimary && event.pointerType === 'mouse' && canRub && isOnHead(point)) {
         cadence.input();
         canvas.setPointerCapture(event.pointerId);
-        headRubGesture = { started: performance.now(), pointerId: event.pointerId, start: point, offset: { x: 0, y: 0 } };
+        headRubGesture = {
+          started: performance.now(), pointerId: event.pointerId, start: point, offset: { x: 0, y: 0 },
+          stroke: life?.beginRub(event.clientX, event.clientY, stage.clientWidth * (paired ? deskScale : 1)),
+        };
         resetPointer();
         resetMouseButtons();
         clearMouseClickEffects(80);
@@ -2151,8 +2159,14 @@ async function startBearScene(
     if (life?.enabled && gesture?.pointerId === event.pointerId && event.type === 'pointerup') {
       updateGestureOffset(gesture);
       const now = performance.now();
-      if (now - gesture.started >= 150 && (gesture.travel ?? 0) >= headRubRadius * .10 * (paired ? deskScale : 1)) {
-        life.touch(character, now, gesture === cheekPinchGesture, Math.sign(gesture.offset.x));
+      const duration = now - gesture.started;
+      if (gesture.stroke) {
+        gesture.stroke.move(event.clientX, event.clientY);
+        const rub = gesture.stroke.result(duration);
+        if (rub) life.touch(character, now, false, rub.direction, rub.returned);
+      } else if (gesture === cheekPinchGesture && duration >= 150
+        && (gesture.travel ?? 0) >= headRubRadius * .10 * (paired ? deskScale : 1)) {
+        life.touch(character, now, true, Math.sign(gesture.offset.x));
       }
     }
     if (cheekPinchGesture?.pointerId === event.pointerId && stopCheekPinch()) scheduleMotion();

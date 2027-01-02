@@ -352,10 +352,10 @@ function installPetMock(pack, mac = false, testCollaboration = false, testLife =
         const pixels = () => canvas.toDataURL();
         check(layout() === 'scale(0.5)', 'Pair layout missing');
         const resting = pixels();
+        const pointer = (kind, x, buttons) => canvas.dispatchEvent(new PointerEvent(kind, {
+          bubbles: true, pointerType: 'mouse', pointerId: 7, isPrimary: true, button: 0, buttons, clientX: x, clientY: 385,
+        }));
         const drag = type => {
-          const pointer = (kind, x, buttons) => canvas.dispatchEvent(new PointerEvent(kind, {
-            bubbles: true, pointerType: 'mouse', pointerId: 7, isPrimary: true, button: 0, buttons, clientX: x, clientY: 385,
-          }));
           pointer('pointerdown', 145, 1);
           pointer('pointermove', 170, 1);
           tick(180);
@@ -384,10 +384,26 @@ function installPetMock(pack, mac = false, testCollaboration = false, testLife =
         emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: false });
         tick(2000);
         check(layout() && pixels() === resting, 'Did not return to resting pose');
+        // One press and a return stroke can both occur between animation frames.
+        const rub = (end, distance, duration) => {
+          pointer('pointerdown', 145, 1);
+          tick(duration);
+          pointer('pointermove', 145 + distance, 1);
+          pointer('pointermove', 145, 1);
+          pointer(end, 145, 0);
+        };
+        rub('pointercancel', 22, 240);
+        rub('pointerup', 1, 240);
+        check(bond() === 1, 'Cancelled or jitter-only rub counted');
+        rub('pointerup', 20, 240);
+        tick(680);
+        check(bond() === 2 && pixels() !== resting, 'Back-and-forth head rub was ignored');
+        tick(2000);
+        check(pixels() === resting, 'Rub did not settle');
         // Force a nap on the next autonomous pair beat. The sleeping partner should
         // be able to stay asleep while the host responds to a real key.
         Math.random = () => 0;
-        tick(9300);
+        tick(11500);
         const partnerImage = () => ctx.getImageData(canvas.width / 2, 0, canvas.width / 2, canvas.height).data;
         const asleep = partnerImage();
         emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: true });

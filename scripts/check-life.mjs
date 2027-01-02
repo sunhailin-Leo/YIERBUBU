@@ -82,3 +82,20 @@ sync.touch('一二', 5500, false, 1);
 assert.ok(sync.moving, 'pinch suppressed the next head rub');
 sync.stop();
 console.log('PASS keyboard and gesture overlap');
+
+const rubs = new Director(() => {});
+assert.equal(rubs.beginRub(0, 0, 336), undefined);
+rubs.configure({ characterLife: true });
+for (const width of [168, 336, 504]) {
+  const stroke = rubs.beginRub(100, 100, width);
+  stroke.move(101, 101);
+  assert.equal(stroke.result(500), undefined);
+  stroke.move(94, 100);
+  assert.equal(stroke.result(89), undefined);
+  assert.deepEqual(stroke.result(90), { direction: -1, returned: false });
+  stroke.move(80, 100);
+  assert.equal(stroke.result(120).returned, false);
+  stroke.move(99, 100);
+  assert.deepEqual(stroke.result(160), { direction: -1, returned: true });
+}
+console.log('PASS light strokes, return strokes and pointer jitter');
