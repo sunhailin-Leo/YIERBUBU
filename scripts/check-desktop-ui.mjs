@@ -162,7 +162,7 @@ function assert(cond, msg) {
 
 // Exercise the production index entry point. Only the desktop IPC, clock and
 // pointer capture are simulated. Observe the actual canvas, never call the runtime.
-function installPetMock(pack, mac = false, testCollaboration = false) {
+function installPetMock(pack, mac = false, testCollaboration = false, testLife = false) {
   const handlers = {};
   const realDelay = window.setTimeout.bind(window);
   let warm;
@@ -173,6 +173,7 @@ function installPetMock(pack, mac = false, testCollaboration = false) {
   let requestSeq = 0;
   const packId = pack?.manifest.id ?? 'builtin.yierbubu';
   const prefs = {
+    characterLife: testLife, lifePair: testLife, lifeMemory: testLife,
     character: '一二', devicesFacePet: false, keyProjection: !pack, opacity: 100, powerSaving: false,
     accessories: pack ? {
       [packId + ':leaf:hat']: { enabled: true, variant: 'red' },
@@ -271,6 +272,10 @@ function installPetMock(pack, mac = false, testCollaboration = false) {
       Math.random = () => 0.9;
       ready();
       await settle();
+      // The opt-in behavior module is loaded only after receiving preferences.
+      if (testLife) {
+        for (let i = 0; !warm && i < 100; i++) await new Promise(resolve => realDelay(resolve, 20));
+      }
       await warm();
       const label = () => canvas.getAttribute('aria-label');
       const wearing = member => check(label() === member + '戴着耳机坐在键盘和鼠标前', 'Expected headphones, got ' + label());
@@ -341,6 +346,65 @@ function installPetMock(pack, mac = false, testCollaboration = false) {
         }
         return false;
       };
+      if (testLife) {
+        tick(8500);
+        const layout = () => document.querySelector('#key-projections').style.transform;
+        const pixels = () => canvas.toDataURL();
+        check(layout() === 'scale(0.5)', 'Pair layout missing');
+        const resting = pixels();
+        const drag = type => {
+          const pointer = (kind, x, buttons) => canvas.dispatchEvent(new PointerEvent(kind, {
+            bubbles: true, pointerType: 'mouse', pointerId: 7, isPrimary: true, button: 0, buttons, clientX: x, clientY: 385,
+          }));
+          pointer('pointerdown', 145, 1);
+          pointer('pointermove', 170, 1);
+          tick(350);
+          pointer(type, 170, 0);
+        };
+        const bond = () => JSON.parse(localStorage.getItem('pet-life-v1')).一二.bond;
+        drag('pointercancel');
+        tick(600);
+        drag('pointerup');
+        tick(600);
+        check(bond() === 0, 'Cancelled touch counted');
+        drag('pointerup');
+        tick(600);
+        check(bond() === 1 && pixels() !== resting, 'Missing follow-up gesture, bond=' + bond());
+        emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: true });
+        tick(150);
+        check(pixels() !== resting, 'Typing did not interrupt the gesture');
+        emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: false });
+        tick(2000);
+        check(layout() && pixels() === resting, 'Did not return to resting pose');
+        // Force a nap on the next autonomous pair beat. The sleeping partner should
+        // be able to stay asleep while the host responds to a real key.
+        Math.random = () => 0;
+        tick(9300);
+        const partnerImage = () => ctx.getImageData(canvas.width / 2, 0, canvas.width / 2, canvas.height).data;
+        const asleep = partnerImage();
+        emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: true });
+        tick(150);
+        check(layout() && pixels() !== resting, 'Partner nap blocked the host');
+        emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: false });
+        tick(6500);
+        check(partnerImage().some((v, i) => v !== asleep[i]), 'No independent partner movement');
+        emit('pet-interact', 'stretch');
+        tick(3000);
+        check(layout() && label().includes('伸懒腰'), 'Stretch lost the paired scene');
+        tick(7000);
+        emit('pet-input', { kind: 'activity' });
+        emit('pet-preferences', { ...prefs, powerSaving: true });
+        await settle();
+        tick(200);
+        const quiet = frames;
+        tick(12000);
+        check(frames === quiet, 'Life kept waking in power saving mode');
+        emit('pet-preferences', { ...prefs, characterLife: false, lifeMemory: false });
+        await settle();
+        tick(100);
+        check(!layout() && !localStorage.getItem('pet-life-v1'), 'Disable did not restore solo or clear history');
+        return;
+      }
       if (testCollaboration) {
         // Start during each member's EarPods transition. The entire protected timeline must
         // remain visible after the last put-on frame, including its first and last beats.
@@ -2802,6 +2866,11 @@ async function runTests(port, baseUrl) {
     results.push('update-languages');
   });
 
+  await withPage(port, 600, 550, '(' + installPetMock.toString() + ')(null,false,false,true)', async ({ goto, evalJson }) => {
+    await goto(baseUrl + '/index.html');
+    await evalJson('return window.runPetChecks()');
+  });
+  results.push('character-life');
   await withPage(port, 600, 550, '(' + installPetMock.toString() + ')(null,false,true)', async ({ goto, evalJson }) => {
     await goto(baseUrl + '/index.html');
     await evalJson('return window.runPetChecks()');
