@@ -31,7 +31,19 @@ node scripts/measure-life.mjs --soak dist/frontend > pair.ndjson
 
 长稳脚本持续约 8 小时，每分钟模拟一次按键，每十轮隐藏恢复一次，采集堆、DOM、监听器和计时器。检查时间戳缺口、后半段是否持续增长、隐藏恢复后是否回落。机器休眠或进程中断时不能仅凭首尾时间差判定通过。
 
-## 平台结果
+## GitHub Actions
+
+提交 `e55b8aa` 的[三平台回归](https://github.com/sunhailin-Leo/YIERBUBU/actions/runs/53343642517)和 [Ubuntu 打包与安装](https://github.com/sunhailin-Leo/YIERBUBU/actions/runs/53343642674)均成功。三端均通过前端测试、生产构建、Rust 检查和默认单元测试。
+
+| 平台 | 额外验证 | Rust 用例 |
+| --- | --- | --- |
+| Windows | 原生 Windows runner 构建和执行，浏览器用例使用 Chromium | 82 通过，5 跳过，涉及音频会话、任务计划、可选命令钩子 |
+| Ubuntu 22.04 | 604 帧运行时对照零差异，Xvfb 原始按键通过，Debian 包在 Ubuntu 22.04 和 24.04 校验并安装成功 | 77 通过，2 跳过，其中 X11 输入测试另行执行通过 |
+| macOS | WKWebView 35940 帧通过，2 帧各有 1 个 RGB 像素落在已有容差内，本地对照主线得到同样结果 | 72 通过，1 跳过，可选命令钩子在本机另行执行通过 |
+
+CI 未覆盖 Windows WebView2 实际桌面交互、跨屏与真实外设、三端长时间耗电。工作流还提示 checkout 和 setup-node v4 的 Node 20 运行时已弃用，本轮由 runner 切换到 Node 24，未修改工作流。
+
+## 本机验证范围
 
 | 环境 | 已验证 | 未覆盖 |
 | --- | --- | --- |
