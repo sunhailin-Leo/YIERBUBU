@@ -1,0 +1,19 @@
+docs/character-life-validation.md
+  s_e77b75bfd83b41::t_75fd939d0425e0 34-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "834ec7aa680089699fe532f62564d06f0ff7161a",
+  "prompts": {},
+  "sessions": {
+    "s_e77b75bfd83b41": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d67d-932d-7f32-8f6b-e880e099fcaf",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  }
+}
