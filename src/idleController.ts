@@ -2,7 +2,7 @@ import type { Character } from './bearScene';
 import { BUILTIN_TIMINGS } from './characters/builtin/actions';
 import { aiAnimations, isAiAction, type AiAction } from './aiMotion';
 import { idleInterval } from './renderCadence';
-import type { ActionRegistry } from './characters/actions';
+import type { ActionRegistry, RandomSelector } from './characters/actions';
 import { fishingFrameMs } from './fishing';
 import { fishingEnterMs, fishingHandoff } from './fishingChairMotion';
 import {
@@ -222,14 +222,15 @@ export class IdleController {
     return Math.min(longAt, shortAt) - now;
   }
 
-  pickDue(now: number, registry: ActionRegistry, listening: boolean): IdleKind | undefined {
+  pickDue(now: number, registry: ActionRegistry, listening: boolean, select?: RandomSelector): IdleKind | undefined {
     if (now >= this.lastActivityAt + idleDelayMs && registry.hasIdleActions()) return this.pickLongIdle(now);
     if (now < this.nextShortIdleAt() || !registry.hasRandomActions()) return;
     this.shortIdleAttemptedForAt = this.lastActivityAt;
     this.shortIdleDelayMs = randomShortIdleDelay();
     if (Math.random() >= shortIdleTriggerChance) return;
     const picked = registry.pickWeightedRandomAction(Math.random, (entry) =>
-      isShortIdle(entry.action.id) && !(listening && entry.action.id === 'whistle'));
+      isShortIdle(entry.action.id) && !(listening && entry.action.id === 'whistle'),
+      select);
     if (picked && isShortIdle(picked.action.id)) return picked.action.id;
   }
 

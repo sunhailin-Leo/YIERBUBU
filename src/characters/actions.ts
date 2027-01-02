@@ -26,6 +26,8 @@ export interface RandomActionBinding {
   readonly cooldownMs: number;
 }
 
+export type RandomSelector = (pool: readonly RandomActionBinding[], roll: number) => RandomActionBinding | undefined;
+
 export interface MenuActionBinding {
   readonly id: string;
   readonly label: string;
@@ -346,10 +348,12 @@ export class ActionRegistry {
   pickWeightedRandomAction(
     rng: () => number,
     predicate?: (binding: RandomActionBinding) => boolean,
+    select?: RandomSelector,
   ): RandomActionBinding | undefined {
     const eligible = this.index.random.filter(
       (entry) => entry.weight > 0 && (!predicate || predicate(entry)),
     );
+    if (select && eligible.length) return select(eligible, rng());
     return pickByWeight(eligible, rng);
   }
 

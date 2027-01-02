@@ -15,7 +15,7 @@ import {
   drawShockSparks, drawSleepMouth, drawSleepTorsoAndLeftArm, drawTeaEye, drawTeaMouth, drawTeaMugAndArms, drawZzz,
   type BearIdlePose,
 } from './idleActions';
-import { clamp, clipAboveKeyboard, keyboardBackY, mix, oval, scene, smoothStep } from './drawUtils';
+import { clamp, clipAboveKeyboard, drawChubbyBearArm, keyboardBackY, mix, oval, scene, smoothStep } from './drawUtils';
 import { drawWhistleEye, drawWhistleMouth, drawWhistleNotes } from './whistle';
 import { drawNosePickEye, drawNosePickMouth, drawNosePickPaw } from './nosePick';
 import { drawNoodleCupAndArms, drawNoodleEye, drawNoodleTorso } from './noodle';
@@ -57,6 +57,7 @@ export function typingHover(side: Hand, shift: number, brace: number): Point {
 }
 
 export interface HeadRubMotion extends Point {
+  expression?: import('./life/director').Expression;
   amount: number;
 }
 
@@ -518,6 +519,10 @@ function headPose(
     const { x, y, angle } = deskIdle.pose;
     transform.translateSelf(x, y).rotateSelf(angle);
   }
+  if (rub.expression) {
+    const { lean = 0, dip = 0, tilt = 0 } = rub.expression;
+    transform.translateSelf(lean, dip).rotateSelf(tilt);
+  }
   transform.translateSelf(-120, -145);
   if (facing === 'right') transform.translateSelf(headMirrorWidth, 0).scaleSelf(-1, 1);
 
@@ -561,7 +566,8 @@ function drawHead(
   } = pose;
   ctx.save();
   ctx.transform(transform.a, transform.b, transform.c, transform.d, transform.e, transform.f);
-  const paths = turnedHead?.paths ?? (centered ? bubuHead
+  const paths = rub.expression?.puff ? puffHeadCheeks(isBubu ? bubuHeadSegments : sideHeadSegments, rub.expression.puff)
+    : turnedHead?.paths ?? (centered ? bubuHead
     : eatPose && eatPose.cheekPuff > 0.003 ? puffHeadCheeks(isBubu ? bubuHeadSegments : sideHeadSegments, eatPose.cheekPuff)
     : cola && cola.suck > 0.003 ? suckHeadCheeks(isBubu ? bubuHeadSegments : sideHeadSegments, cola.suck)
     : isBubu ? bubuHeadWhileRubbing(rub.amount) : sideHead);
@@ -573,7 +579,7 @@ function drawHead(
     : headWithEars(outline, { x: bubuLeftEarX, y: 40 }, restingNearEar));
   // 抬爪时按朝左的原帧排列耳朵、脸颊和视线。
   const mirrored = facing === 'right';
-  const eatEarL = eatPose ? eatPose.earLift * 2.5 : 0;
+  const eatEarL = eatPose ? eatPose.earLift * 2.5 : rub.expression?.ear ?? 0;
   const eatEarR = eatPose ? eatPose.earLift * 1.7 : 0;
   const eatEarTilt = eatPose ? eatPose.earLift * 0.055 : 0;
   const hpTurn = centered ? 0.5 : faceTurn;
@@ -686,7 +692,7 @@ function drawHead(
     const baseGazeY = 2.5 * dip + left.mouseReach + (lookingDown ? 6 : 0);
     // 左侧原画的嘴心在 x=111，右侧镜像在 x=133；眼睛和嘴共用这段位移。
     const nuzzle = deskIdle?.kind === 'nuzzle' ? deskIdle.pose : null;
-    const gazeX = baseGazeX + (phone?.gazeX ?? nuzzle?.lookX ?? 0) + (gazeOffset?.x ?? 0) + 2 * faceTurn;
+    const gazeX = baseGazeX + (rub.expression?.look ?? 0) + (phone?.gazeX ?? nuzzle?.lookX ?? 0) + (gazeOffset?.x ?? 0) + 2 * faceTurn;
     const gazeY = baseGazeY + (phone?.gazeY ?? sleep?.gazeY ?? nuzzle?.lookY ?? 0) + (gazeOffset?.y ?? 0);
     ctx.translate(mix(gazeX, mirrored ? 20 : 4, gather) - 7 * align, mix(gazeY, -7, gather) - align);
     if (gather > 0) {
@@ -695,7 +701,10 @@ function drawHead(
       ctx.translate(-111, -109);
     }
     ctx.lineWidth = 2.9;
-    if (nuzzle?.eyesClosed) {
+    if (rub.expression?.lid) {
+      drawMorphEye(ctx, 84.5, 108.5 + faceTurn, 1 - rub.expression.lid);
+      drawMorphEye(ctx, 137.5, 109.5 - faceTurn, 1 - rub.expression.lid);
+    } else if (nuzzle?.eyesClosed) {
       drawNuzzleEyes(ctx);
     } else if (music && music.lid > .001) {
       drawMusicEye(ctx, 84.5, 108.5 + faceTurn, music.lid);
@@ -727,7 +736,9 @@ function drawHead(
     }
     if (phone && phone.browAlpha > 0.01) drawPhoneBrows(ctx, phone.browAlpha);
     if (cola && cola.browAlpha > 0.01) drawColaBrows(ctx, cola.browAlpha, cola.suck);
-    if (nuzzle?.pout) {
+    if (rub.expression?.puff) {
+      drawNuzzleMouth(ctx, rub.expression.puff);
+    } else if (nuzzle?.pout) {
       drawNuzzleMouth(ctx, nuzzle.pout);
     } else if (whistle) {
       drawWhistleMouth(ctx, smile, whistle);
@@ -1452,6 +1463,17 @@ export function drawBearScene(
     if (!characterOnly && workstationOpacity > 0) clipAboveKeyboard(ctx, -1);
     applyBearStyle(ctx, bodyInScene.multiply(head.transform), character);
     drawNosePickPaw(ctx, nosePick);
+    ctx.restore();
+  }
+  if (rub.expression?.puff && !headphones) {
+    const lift = rub.expression.puff;
+    ctx.save();
+    clipAboveKeyboard(ctx, -1);
+    applyBearStyle(ctx, bodyInScene, character);
+    for (const side of [-1, 1]) {
+      drawChubbyBearArm(ctx, colors[character].fur, 120 + side * 44, 178,
+        120 + side * (44 + 5 * lift), 188 - lift * 57, 12, side * 7, 0);
+    }
     ctx.restore();
   }
   if (footContact > 0) drawFishingFeet(ctx, character, footContact);

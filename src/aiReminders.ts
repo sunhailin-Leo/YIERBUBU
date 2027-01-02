@@ -56,6 +56,10 @@ export class AiReminders {
     return Boolean(this.state?.preferences.reactions && this.state.preferences.actionsOnly);
   }
 
+  get needsAttention() {
+    return Boolean(this.transient || this.state?.codex.pending || this.state?.claude.pending);
+  }
+
   get hasSessions() {
     return !this.actionsOnly && Boolean(this.state && (this.state.codex.active || this.state.claude.active));
   }

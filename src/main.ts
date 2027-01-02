@@ -1,3 +1,4 @@
+import type { Director } from './life/director';
 import { bindPageLanguage, language, languageOf, named, t } from './i18n';
 import './style.css';
 import { AiReminders, AiReactionEvent } from './aiReminders';
@@ -30,7 +31,7 @@ import type { ActionRegistration, CharacterRef, CollaborationSession, HitRegion,
 import type { VectorPackRuntime } from './characters/vector/runtime';
 import { fishingHandoff } from './fishingChairMotion';
 import { smoothStep } from './drawUtils';
-import { deskIdleFrameMs, type IdleKind } from './idleActions';
+import { deskIdleExitPoseAt, deskIdlePoseAt, deskIdleFrameMs, type IdleKind } from './idleActions';
 import {
   IdleController, idleDescription, isFishingVisible, isShortIdle, type InteractionMode, type ShortIdleKind,
 } from './idleController';
@@ -81,6 +82,8 @@ const petWindow = tauri?.window.getCurrentWindow();
 if (petWindow) document.documentElement.classList.add('desktop-pet');
 
 interface HeadRubGesture {
+  started: number;
+  travel?: number;
   pointerId: number;
   start: MousePosition;
   offset: MousePosition;
@@ -140,6 +143,25 @@ async function startBearScene(
   let inputEnabled = true;
   let lowPowerMode = false;
   const idle = new IdleController(performance.now());
+  let life: Director | undefined;
+  let lifeVersion = 0;
+  async function configureLife(prefs: PetPreferences) {
+    const version = ++lifeVersion;
+    if (!life && (prefs.characterLife || prefs.lifeMemory)) {
+      const { Director } = await import('./life/director');
+      if (version !== lifeVersion) return;
+      life = new Director(scheduleMotion);
+    }
+    life?.configure(prefs);
+  }
+  let paired = false;
+  const deskScale = .5;
+  const deskTop = scene.height * (1 - deskScale);
+  function deskKey(x: number, y: number) {
+    return keyAtPoint(paired ? x / deskScale : x, paired ? (y - deskTop) / deskScale : y,
+      workstation.devicesFacePet, workstation.keyboardLayout);
+  }
+
   const cadence = new MotionCadence();
   const reminders = new AiReminders(canvas, document.querySelector('#ai-announcement')!, render,
     // The action listener decides whether a running motion can be replaced.
@@ -225,6 +247,7 @@ async function startBearScene(
 
   function syncActiveMember(memberId: string): void {
     runtimeHost.selectMember(memberId);
+    life?.pause();
     bindTeamEvents();
     actionRegistry.bind(runtimeHost.runtime, runtimeHost.memberId);
     activeVectorRuntime?.controller.reset();
@@ -256,12 +279,17 @@ async function startBearScene(
 
   function isCursorOnCharacter(cursor: PassThroughCursor): boolean {
     // Cursor coordinates include the extra strip above the scene on macOS.
-    const x = cursor.x * scene.width;
-    const y = cursor.y * (scene.height + sceneTop) - sceneTop;
+    let x = cursor.x * scene.width;
+    let y = cursor.y * (scene.height + sceneTop) - sceneTop;
     const canvasPoint = sceneToCanvas.transformPoint({ x, y });
     if (hitRegions.some(region => hitTestCanvasRegion(ctx, region, canvasPoint))
       || activeVectorRuntime?.hoverRegions.some(region => hitTestCanvasRegion(ctx, region, canvasPoint))) return true;
-    if (keyAtPoint(x, y, workstation.devicesFacePet, workstation.keyboardLayout)) return true;
+    if (deskKey(x, y)) return true;
+    if (paired) {
+      x = (x % (scene.width / 2)) / deskScale;
+      y = (y - deskTop) / deskScale;
+      if (keyAtPoint(x, y, workstation.devicesFacePet, workstation.keyboardLayout)) return true;
+    }
     if (((x - mouse.x) / 33) ** 2 + ((y - mouse.y) / 40) ** 2 <= 1) return true;
     // Builtin hit regions only describe the face. Approximate the seated body
     // and chair in bear coordinates without sampling the GPU canvas.
@@ -301,6 +329,7 @@ async function startBearScene(
       await petWindow?.listen<boolean>('pet-low-power', ({ payload }) => {
         powerEvent = true;
         lowPowerMode = payload;
+        if (life?.enabled) scheduleMotion();
         if (lowPowerMode) stopAiReactions();
         cadence.reset();
       }).catch(console.error);
@@ -339,6 +368,7 @@ async function startBearScene(
       }
       projectionEnabled = settings.preferences.keyProjection;
       startupPreferences = settings.preferences;
+      await configureLife(settings.preferences).catch(console.error);
       workstation.devicesFacePet = settings.preferences.devicesFacePet;
       passThroughCursor = settings.passThroughCursor ?? null;
       if (isKeyboardLayout(settings.preferences.keyboardLayout)) {
@@ -605,6 +635,7 @@ async function startBearScene(
       stopCheekPinch(true);
       clearInput(true, true);
     }
+    life?.start(character, kind, now, !rest.current && !aiRequest && isShortIdle(kind) && !isAiAction(kind));
     idle.start(kind, now, locked ? 'locked' : manual ? 'manual' : 'normal', aiRequest);
     if (kind === 'fishing' || kind === 'phone') rest.onLongIdle(now);
     clearKeyProjections();
@@ -616,6 +647,7 @@ async function startBearScene(
   function beginIdleExit(now: number, queueSleep = false, keepMode = true): void {
     if (!idle.active) return;
     const previousText = describe(idleDescription(idle.active.kind));
+    life?.end();
     idle.leave(now, character, queueSleep, keepMode);
     if (status.textContent === previousText || status.textContent === t('休息时间到')) status.textContent = '';
     updateSceneLabel();
@@ -659,6 +691,7 @@ async function startBearScene(
 
     const tick = idle.nextTick(now, character, headphones.isWearingEarPods(), paceMotion, lowPowerMode);
     if (tick.type === 'exit') {
+      life?.end(now);
       beginIdleExit(now, tick.sleep);
       scheduleMotion();
       return;
@@ -672,11 +705,62 @@ async function startBearScene(
       && !isHidden() && !activeVectorRuntime && !pendingExit && exitStartedAt === null);
   }
 
+  function allowExpression() {
+    return life?.enabled && !activeVectorRuntime && inputEnabled && !lowPowerMode && !reducedMotion.matches
+      && !passThroughCursor && !reminders.needsAttention && !music.active && !teamSession && !pendingPartnerHelp
+      && !interactions.handoff && !headphones.isTransitioning() && !rest.current && !idle.active && !idle.exit
+      && !idle.pendingSleep && !headRubGesture && !cheekPinchGesture && !pendingExit
+      && entranceStartedAt === null && exitStartedAt === null && !isHidden();
+  }
+
+  // The companion borrows the built-in renderer only. It never owns input, timers or a second window.
+  function paintDesk(frame: MemberFrame, now: number) {
+    const expressions = allowExpression() && !headRub.amount && !cheekPinch.amount
+      ? life?.frame(character, now, !!inputs.size || !!paws.typingReady || !!hasHeldMouseButton()) : undefined;
+    const hostRub: HeadRubMotion = expressions ? { ...headRub, expression: expressions.host } : headRub;
+    if (!paired) {
+      hitRegions = runtimeHost.draw(ctx, expressions ? { ...frame, headRub: hostRub } : frame);
+      return;
+    }
+    const other = character === '一二' ? '布布' : '一二';
+    const guestRub: HeadRubMotion = { x: 0, y: 0, amount: 0, expression: expressions?.guest };
+    const nap = life?.sleepingSince;
+    let guestPose = idle.active?.kind === 'stretch' && !rest.current
+      ? deskIdlePoseAt('stretch', now - idle.active.startedAt, other) : null;
+    if (nap !== undefined) {
+      const elapsed = now - nap;
+      guestPose = deskIdlePoseAt('sleep', Math.min(5250, elapsed), other);
+      if (guestPose && elapsed > 5250) guestPose = deskIdleExitPoseAt(guestPose, elapsed - 5250);
+    }
+    ctx.save();
+    ctx.translate(scene.width / 2, deskTop);
+    ctx.scale(deskScale, deskScale);
+    runtimeHost.draw(ctx, {
+      memberId: legacyCharacterToRef(other).memberId, nowMs: now, facing: 'left',
+      workstation: nap === undefined ? workstation : { ...workstation, pressDepths: new Map(), mouseButtons: undefined },
+      leftPaw: nap === undefined ? left.pose : null, rightPaw: nap === undefined ? right.pose : null, sweat: null,
+      headRub: guestRub, deskIdle: guestPose, cleanFrame: false,
+    });
+    ctx.restore();
+    ctx.translate(0, deskTop);
+    ctx.scale(deskScale, deskScale);
+    hitRegions = runtimeHost.draw(ctx, { ...frame, headRub: hostRub, cleanFrame: false });
+  }
+
   function render(): void {
     // Settings and resize events can still arrive after the caches are released.
     if (isHidden() && exitStartedAt === null && !pendingExit) return;
     music.beginFrame();
+    if (life?.enabled && !allowExpression()) life.stop();
+    const wasPaired = paired;
+    paired = false;
     drawFrame();
+    ctx.setTransform(sceneToCanvas);
+    if (paired !== wasPaired) {
+      projectionLayer.style.transformOrigin = 'bottom left';
+      projectionLayer.style.transform = paired ? 'scale(.5)' : '';
+      lastHoverCheckAt = -Infinity;
+    }
     syncMusicMonitor();
     if (!pendingExit && exitStartedAt === null) reminders.paint(ctx, sceneToCanvas, sceneTop, passThroughHovered);
     // Continuous motion owns the redraw until its final frame.
@@ -686,6 +770,10 @@ async function startBearScene(
       if (canvasProjections.length) {
         ctx.save();
         ctx.setTransform(sceneToCanvas);
+        if (paired) {
+          ctx.translate(0, deskTop);
+          ctx.scale(deskScale, deskScale);
+        }
         drawCanvasKeyProjections(ctx, canvasProjections, performance.now());
         ctx.restore();
       }
@@ -887,14 +975,17 @@ async function startBearScene(
       holdUntil = interactions.handoff.startedAt + runtimeHost.transitionHoldUntil(transition);
       return;
     }
+    // Full-width scenes take ownership until their exit finishes.
+    paired = !!life?.pair && !rest.current && !idle.pendingSleep
+      && (!deskIdle || (!isAiAction(deskIdle.kind) && !['headStack', 'nuzzle', 'cheekKiss'].includes(deskIdle.kind)));
     if (cheekPinch.amount > 0) {
       fishingFrameVisible = false;
-      hitRegions = runtimeHost.draw(ctx, buildFrame({ sweat: sweatMotion, cheekPinch }));
+      paintDesk(buildFrame({ sweat: sweatMotion, cheekPinch }), now);
       return;
     }
     fishingFrameVisible = amount >= fishingHandoff;
     if (deskIdle?.kind === 'makeup') {
-      hitRegions = runtimeHost.draw(ctx, buildFrame({ sweat: sweatMotion, deskIdle }));
+      paintDesk(buildFrame({ sweat: sweatMotion, deskIdle }), now);
       return;
     }
     if (deskIdle?.kind === 'cheekRub') {
@@ -904,7 +995,7 @@ async function startBearScene(
         : null;
       const offset = reminder?.phase === 'rubbing' ? restReminderSceneOffset
         : exit ? restReminderSceneOffset * (1 - smoothStep(exit.elapsed / exit.duration)) : 0;
-      hitRegions = runtimeHost.draw(ctx, buildFrame({ sweat: sweatMotion, deskIdle, sceneOffsetY: offset }));
+      paintDesk(buildFrame({ sweat: sweatMotion, deskIdle, sceneOffsetY: offset }), now);
       if (reminder?.phase === 'rubbing' && idle.active) {
         drawRestReminderTitle(ctx, now - idle.active.startedAt, reducedMotion.matches);
         if (reminder.respondBy !== null) {
@@ -917,7 +1008,7 @@ async function startBearScene(
       return;
     }
     if (deskIdle?.kind === 'stretch') {
-      hitRegions = runtimeHost.draw(ctx, buildFrame({ facing, sweat: sweatMotion, deskIdle }));
+      paintDesk(buildFrame({ facing, sweat: sweatMotion, deskIdle }), now);
       if (!deskIdle.pose.artwork) drawMouseClickEffects(ctx, mouseClickEffects, pinkMouse, now, scene.width);
       return;
     }
@@ -927,15 +1018,15 @@ async function startBearScene(
       const canSway = headphones.phase === 'wearing'
         && !deskIdle && !idle.active && !idle.exit && !headRub.amount && !idle.pendingSleep;
       const pose = canSway ? music.pose(now, character, paws.typingReady, paws.mouseSwing, sweatMotion?.opacity ?? 0) : undefined;
-      hitRegions = runtimeHost.draw(ctx, buildFrame({ sweat: sweatMotion, deskIdle, cleanFrame: true, music: pose }));
+      paintDesk(buildFrame({ sweat: sweatMotion, deskIdle, cleanFrame: true, music: pose }), now);
       drawMouseClickEffects(ctx, mouseClickEffects, pinkMouse, now, scene.width);
       return;
     }
 
-    hitRegions = runtimeHost.draw(ctx, buildFrame({
+    paintDesk(buildFrame({
       sweat: sweatMotion,
       fishing: { amount, elapsedMs: fishing.elapsedMs, exiting: idle.exit?.kind === 'fishing' },
-    }));
+    }), now);
     if (!fishingFrameVisible) {
       drawMouseClickEffects(ctx, mouseClickEffects, pinkMouse, now, scene.width);
     }
@@ -1170,7 +1261,7 @@ async function startBearScene(
         return;
       }
       // 移动鼠标时只记录时间，等到原来的定时器到期再按最新活动时间计算下一步。
-      const due = idle.pickDue(now, actionRegistry, music.active);
+      const due = idle.pickDue(now, actionRegistry, music.active, life?.weights(character, now));
       if (!due) {
         scheduleIdleTick(now);
         return;
@@ -1302,6 +1393,7 @@ async function startBearScene(
     });
     reducedMotion.addEventListener('change', () => {
       if (reducedMotion.matches) stopAiReactions();
+      if (life?.enabled) scheduleMotion();
     });
   }
 
@@ -1394,6 +1486,7 @@ async function startBearScene(
 
   function recordActivity(): void {
     if (!inputEnabled) return;
+    if (life?.enabled && !activeVectorRuntime && !isHidden()) life.input(character, performance.now());
     if (activeVectorRuntime && !activeVectorRuntime.controller.isTimelineLocked) {
       vectorIdle = undefined;
       if (activeVectorRuntime.controller.activeTimelineActionId && !vectorPointerGesture) {
@@ -1498,7 +1591,7 @@ async function startBearScene(
     if (cheekPinch.amount === 0) cheekPinch.returning = false;
     const pinchMoving = cheekPinch.x !== pinchX || cheekPinch.y !== pinchY || cheekPinch.amount !== pinchAmount;
     render();
-    return pawsMoving || headMoving || pinchMoving;
+    return pawsMoving || headMoving || pinchMoving || !!life?.moving;
   }
 
   function animate(time: number): void {
@@ -1602,6 +1695,7 @@ async function startBearScene(
   }
 
   function hold(source: string, key: KeyPlacement, fromKeyboard = false): void {
+    life?.interrupt();
     if (inputs.has(source)) return;
     cadence.input();
     if (fromKeyboard) recordKeyPress();
@@ -1702,6 +1796,7 @@ async function startBearScene(
   }
 
   function setMouseButton(button: MouseButton, down: boolean): void {
+    if (down) life?.interrupt();
     const motion = mouseButtons[button];
     if (down) {
       if (headRubGesture || cheekPinchGesture) return;
@@ -1812,6 +1907,11 @@ async function startBearScene(
       })) scheduleMotion();
       return;
     }
+    if (life?.enabled && event.target === canvas && !event.buttons
+      && allowExpression() && life.canGlance(performance.now())) {
+      const point = scenePoint(event);
+      if (isOnHead(point)) life.hover(performance.now(), Math.sign(point.x - scene.width * (paired ? .25 : .5)));
+    }
     if (!petWindow && event.target === canvas) {
       const hovered = scenePoint(event);
       const canHover = activeVectorRuntime
@@ -1854,7 +1954,8 @@ async function startBearScene(
     const dx = (sample.clientX - box.left) * scene.width / box.width - gesture.start.x;
     const dy = (sample.clientY - box.top) * scene.height / box.height - gesture.start.y;
     // 保留鼠标移动方向，限制拖出头部后颈部的摆幅。
-    const scale = Math.max(1, Math.hypot(dx, dy) / headRubRadius);
+    gesture.travel = Math.max(gesture.travel ?? 0, Math.hypot(dx, dy));
+    const scale = Math.max(paired ? deskScale : 1, Math.hypot(dx, dy) / headRubRadius);
     const x = dx / scale;
     const y = dy / scale;
     if (gesture.offset.x === x && gesture.offset.y === y) return false;
@@ -1974,7 +2075,7 @@ async function startBearScene(
     }
     const point = scenePoint(event);
     const key = fishingFrameVisible || interactions.handoff || entranceStartedAt !== null || teamSession !== null
-      ? undefined : keyAtPoint(point.x, point.y, workstation.devicesFacePet, workstation.keyboardLayout);
+      ? undefined : deskKey(point.x, point.y);
     if (!key) {
       if (activeVectorRuntime && event.isPrimary && event.pointerType === 'mouse' && actionRegistry.hasAnyPointerGesture()) {
         const hit = findHitRegionAt(ctx, hitRegions, sceneToCanvas.transformPoint(point));
@@ -2005,7 +2106,7 @@ async function startBearScene(
       if (event.isPrimary && event.pointerType === 'mouse' && canPinch && !idle.active && !idle.exit && isOnCheek(point)) {
         cadence.input();
         canvas.setPointerCapture(event.pointerId);
-        cheekPinchGesture = { pointerId: event.pointerId, start: point, offset: { x: 0, y: 0 } };
+        cheekPinchGesture = { started: performance.now(), pointerId: event.pointerId, start: point, offset: { x: 0, y: 0 } };
         cheekPinch.returning = false;
         resetPointer();
         resetMouseButtons();
@@ -2018,7 +2119,7 @@ async function startBearScene(
       } else if (event.isPrimary && event.pointerType === 'mouse' && canRub && isOnHead(point)) {
         cadence.input();
         canvas.setPointerCapture(event.pointerId);
-        headRubGesture = { pointerId: event.pointerId, start: point, offset: { x: 0, y: 0 } };
+        headRubGesture = { started: performance.now(), pointerId: event.pointerId, start: point, offset: { x: 0, y: 0 } };
         resetPointer();
         resetMouseButtons();
         clearMouseClickEffects(80);
@@ -2044,6 +2145,14 @@ async function startBearScene(
   const endPointer = (event: PointerEvent) => {
     if (vectorPointerGesture?.pointerId === event.pointerId) {
       finishVectorGesture(event.type !== 'pointerup', event);
+    }
+    const gesture = headRubGesture ?? cheekPinchGesture;
+    if (life?.enabled && gesture?.pointerId === event.pointerId && event.type === 'pointerup') {
+      updateGestureOffset(gesture);
+      const now = performance.now();
+      if (now - gesture.started >= 250 && (gesture.travel ?? 0) >= headRubRadius * .15 * (paired ? deskScale : 1)) {
+        life.touch(character, now, gesture === cheekPinchGesture, Math.sign(gesture.offset.x));
+      }
     }
     if (cheekPinchGesture?.pointerId === event.pointerId && stopCheekPinch()) scheduleMotion();
     if (headRubGesture?.pointerId === event.pointerId && stopHeadRub()) scheduleMotion();
@@ -2191,6 +2300,7 @@ async function startBearScene(
         idle.reset();
         fishingFrameVisible = false;
         activeVectorRuntime?.controller.reset();
+        life?.pause();
         runtimeHost.activateRuntime(preparedRuntime, selection.memberId);
         bindTeamEvents();
         activeVectorRuntime = isVectorRuntime(preparedRuntime) ? preparedRuntime : null;
@@ -2246,6 +2356,7 @@ async function startBearScene(
     void petWindow.listen<boolean>('pet-input-enabled', ({ payload }) => {
       if (inputEnabled === payload) return;
       inputEnabled = payload;
+      life?.pause();
       resetInput(true, true);
       clearKeyProjections();
       clearMouseClickEffects();
@@ -2263,6 +2374,9 @@ async function startBearScene(
         music.reschedule(lowPowerMode);
         if (idle.active) scheduleIdleTick(performance.now());
       }
+      if (life || payload.characterLife || payload.lifeMemory) {
+        void configureLife(payload).then(scheduleMotion).catch(console.error);
+      } else lifeVersion++;
       setBaseOpacity(payload.opacity);
       if (workstation.devicesFacePet !== payload.devicesFacePet) {
         workstation.devicesFacePet = payload.devicesFacePet;
@@ -2399,6 +2513,7 @@ async function startBearScene(
     hiddenLayerTimer = undefined;
     if (isHidden()) {
       syncMusicMonitor();
+      life?.pause();
       if (pendingExit || exitStartedAt !== null) return;
       const transient = macWindow && windowVisible;
       reminders.hide(transient);
