@@ -156,7 +156,7 @@ const MIME = {
   '.json': 'application/json',
 };
 
-function startStaticServer(rootDir) {
+export function startStaticServer(rootDir) {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const cleanPath = (req.url || '/').split('?')[0];
@@ -255,7 +255,7 @@ function summarizeDurations(samples) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function runRound(browserBin, url, profile, roundIndex) {
+export async function runRound(browserBin, url, profile, roundIndex, desktop) {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yierbubu-a2-chrome-'));
   const proc = spawn(
     browserBin,
@@ -340,13 +340,22 @@ async function runRound(browserBin, url, profile, roundIndex) {
     await send('HeapProfiler.enable');
     await send('Page.addScriptToEvaluateOnNewDocument', { source: PRELOAD_INSTRUMENTATION });
 
+    if (desktop) {
+      await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+      await send('Page.addScriptToEvaluateOnNewDocument', { source: desktop });
+    }
+    let lastMetrics;
     async function sampleSnapshot() {
       await send('HeapProfiler.collectGarbage');
       const { metrics } = await send('Performance.getMetrics');
       const map = Object.fromEntries(metrics.map((m) => [m.name, m.value]));
       const pageState = await evalJson('({ timers: window.__a2.activeTimerCount(), frames: window.__a2.drainFrames() })');
       const rss = readProcessTreeRssKiB(proc.pid);
+      const paints = desktop ? await evalJson('window.drainPaints()') : undefined;
+      const taskPct = lastMetrics && 100 * (map.TaskDuration - lastMetrics.TaskDuration) / (map.Timestamp - lastMetrics.Timestamp);
+      lastMetrics = map;
       return {
+        ...(desktop && { taskPct, paints }),
         jsHeapUsedMiB: Math.round(((map.JSHeapUsedSize || 0) / (1024 * 1024)) * 100) / 100,
         jsHeapTotalMiB: Math.round(((map.JSHeapTotalSize || 0) / (1024 * 1024)) * 100) / 100,
         domNodes: map.Nodes || 0,
@@ -364,9 +373,13 @@ async function runRound(browserBin, url, profile, roundIndex) {
     await send('Page.navigate', { url });
     await loaded;
     await sleep(3_400);
+    if (desktop && !(await evalJson('window.verifyLife()'))) throw new Error('Desktop mode or layout mismatch');
     const loadMs = Math.round(performance.now() - tLoad0);
     const userAgent = await evalJson('navigator.userAgent');
     const coldStart = await sampleSnapshot();
+    if (profile.observe) {
+      return await profile.observe({ evalJson, sampleSnapshot, coldStart, userAgent });
+    }
     coldStart.loadSettleMs = loadMs;
 
     // 2. Sit (idle)
@@ -397,6 +410,14 @@ async function runRound(browserBin, url, profile, roundIndex) {
     }
     await sleep(500);
     const typing = await sampleSnapshot();
+
+    if (desktop) {
+      if (typing.frameStats.count < 30) throw new Error('Typing did not render');
+      await evalJson('window.__a2.setHidden(true)');
+      await sleep(1000);
+      const hidden = await sampleSnapshot();
+      return { coldStart, sit, typing, hidden };
+    }
 
     // 4. Character switching (bidirectional)
     await evalJson('window.__a2.resetFrames()');
@@ -508,7 +529,7 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((err) => {
   console.error(err?.stack || String(err));
   process.exit(1);
 });

@@ -1602,7 +1602,11 @@ async function startBearScene(
       previousTime = 0;
       return;
     }
-    if (paceMotion && !cadence.due(time, lowPowerMode)) {
+    // A napping companion can use 30 fps while the host is still. New presses
+    // bypass the cadence gate and pointer movement restores normal pacing.
+    const quietNap = life?.sleepingSince !== undefined && !inputs.size && !paws.typingReady
+      && mouseIdleTimer === undefined && !hasHeldMouseButton() && !headRubGesture && !cheekPinchGesture;
+    if (paceMotion && !cadence.due(time, lowPowerMode || quietNap)) {
       scheduleMotion();
       return;
     }

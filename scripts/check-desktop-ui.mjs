@@ -404,10 +404,16 @@ function installPetMock(pack, mac = false, testCollaboration = false, testLife =
         // be able to stay asleep while the host responds to a real key.
         Math.random = () => 0;
         tick(11500);
+        const napFrames = frames;
+        tick(500);
+        check(frames - napFrames >= 13 && frames - napFrames <= 17, 'Expected 30 fps nap, got ' + (frames - napFrames));
         const partnerImage = () => ctx.getImageData(canvas.width / 2, 0, canvas.width / 2, canvas.height).data;
         const asleep = partnerImage();
         emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: true });
-        tick(150);
+        const keyFrames = frames;
+        tick(16);
+        check(frames > keyFrames, 'Nap delayed the first keystroke');
+        tick(134);
         check(layout() && pixels() !== resting, 'Partner nap blocked the host');
         emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: false });
         tick(6500);
@@ -423,6 +429,26 @@ function installPetMock(pack, mac = false, testCollaboration = false, testLife =
         const quiet = frames;
         tick(12000);
         check(frames === quiet, 'Life kept waking in power saving mode');
+        for (let i = 0; i < 12; i++) {
+          emit('pet-preferences', { ...prefs, lifePair: false });
+          emit('pet-preferences', prefs);
+          await settle();
+          tick(200);
+          check(layout() === 'scale(0.5)', 'Lost pair during rapid switching');
+          drag('pointerup');
+          emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: true });
+          Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+          document.dispatchEvent(new Event('visibilitychange'));
+          emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: false });
+          tick(100);
+          const paused = frames;
+          tick(12000);
+          check(frames === paused, 'Hidden pair kept rendering');
+          delete document.hidden;
+          document.dispatchEvent(new Event('visibilitychange'));
+          tick(2000);
+          check(pixels() === resting, 'Stuck pose after visibility change ' + i);
+        }
         emit('pet-preferences', { ...prefs, characterLife: false, lifeMemory: false });
         await settle();
         tick(100);

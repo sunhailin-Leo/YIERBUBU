@@ -2,7 +2,7 @@
 
 设计稿 v1 · 2027-01-02 · 基于 [origin/main 的 fb032e1](https://github.com/RedIce007/YIERBUBU/tree/fb032e184610b78d6c7b05e0115cda64e3de125a)
 
-本文用于拆分开发任务和验收。开发分支 `codex/character-life` 从上游 `main` 的 `fb032e1` 创建，创建时已同步 fork 的 `main`。下文的性格、数值、性能预算和排期均为提案，尚未实测。
+本文用于拆分开发任务和验收。开发分支 `codex/character-life` 从上游 `main` 的 `fb032e1` 创建，创建时已同步 fork 的 `main`。原设计中的性能预算和排期为提案。已完成的测试与待验证项见[验证记录](character-life-validation.md)。
 
 ## 当前实现与原设计的差异（2027-01-03）
 

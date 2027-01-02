@@ -99,3 +99,41 @@ for (const width of [168, 336, 504]) {
   assert.deepEqual(stroke.result(160), { direction: -1, returned: true });
 }
 console.log('PASS light strokes, return strokes and pointer jitter');
+
+// Recreate the store on each launch. Monotonic timestamps restart, local dates advance.
+const RealDate = Date;
+let wallTime;
+let writes = 0;
+const disk = { ...storage, setItem(key, text) { writes++; storage.setItem(key, text); } };
+try {
+  globalThis.Date = class extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [wallTime])); }
+  };
+  for (let day = 1; day <= 30; day++) {
+    const session = new HistoryStore(disk);
+    for (let m = 0; m < 480; m++) {
+      wallTime = new RealDate(2027, 0, day, day <= 15 ? 6 : 15, m).getTime();
+      session.sample('一二', m * 60000);
+      session.sample('一二', m * 60000 + 250);
+    }
+    assert.equal(session.familiar('一二', day <= 15 ? 8 : 17), day >= 3 && (day <= 15 || day >= 19));
+    assert.equal(session.familiar('布布', 8), false);
+    assert.ok(value.length < 1024);
+  }
+  const final = new HistoryStore(disk);
+  assert.equal(final.familiar('一二', 8), false);
+  assert.equal(final.familiar('一二', 17), true);
+  assert.equal(writes, 30 * 480);
+  assert.equal(JSON.parse(value).一二.days, 30);
+  final.forget();
+  assert.equal(new HistoryStore(disk).affinity('一二'), 0);
+} finally {
+  globalThis.Date = RealDate;
+}
+const denied = () => { throw new Error('Storage denied'); };
+const ephemeral = new HistoryStore({ getItem: denied, setItem: denied, removeItem: denied });
+ephemeral.sample('布布', 0, true);
+assert.ok(ephemeral.affinity('布布') > 0);
+ephemeral.forget();
+assert.equal(ephemeral.affinity('布布'), 0);
+console.log('PASS 30 simulated days, shifted routine, bounded writes and storage denial');
