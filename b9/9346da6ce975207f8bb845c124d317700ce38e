@@ -1,0 +1,32 @@
+docs/character-life-plan.md
+  s_e77b75bfd83b41::t_68f0909b9ac44a 117,188
+README.md
+  s_e77b75bfd83b41::t_68f0909b9ac44a 146
+scripts/check-desktop-ui.mjs
+  s_e77b75bfd83b41::t_a263d119f6234b 355-357,387-402,406
+scripts/check-life.mjs
+  s_e77b75bfd83b41::t_7c8300d54022d2 85-101
+src/life/director.ts
+  s_e77b75bfd83b41::t_89aa95ff654786 21-51,138-142,148,151,249,251
+src/main.ts
+  s_e77b75bfd83b41::t_8af7c7fb3cad4e 85,1847-1850,2128-2131,2162-2169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "b99346da6ce975207f8bb845c124d317700ce38e",
+  "prompts": {},
+  "sessions": {
+    "s_e77b75bfd83b41": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d67d-932d-7f32-8f6b-e880e099fcaf",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_68f0909b9ac44a": 9
+  }
+}

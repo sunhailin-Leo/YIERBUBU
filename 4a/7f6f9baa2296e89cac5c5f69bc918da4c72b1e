@@ -1,0 +1,96 @@
+scripts/check-desktop-ui.mjs
+  s_e9a16d993ea8bc::t_107533c56956fc 336
+  s_e9a16d993ea8bc::t_b4d7e510a5d30e 290,293
+  s_e9a16d993ea8bc::t_ece5f3f3ffdd96 283,287-288,291-292,378-390,400-401,745-748
+  s_e9a16d993ea8bc::t_e05042d59260c9 749-750
+  s_e9a16d993ea8bc::t_aef2f2bc52fc72 298,302-303,308-321,323-335,372-373,744
+  s_e9a16d993ea8bc::t_94e1e67550e4e7 299-301,304-307,322
+  s_e9a16d993ea8bc::t_21259ba1600dd4 776
+  s_e9a16d993ea8bc::t_cbed3ef4939974 855
+  s_e9a16d993ea8bc::t_cb7c267ab9d6ec 848-854,856-862
+  s_e9a16d993ea8bc::t_47178182ae7056 336-350,355,367-371
+  s_e9a16d993ea8bc::t_403cfb36a0b74d 351-354,356-366
+src/petMenu.ts
+  s_e9a16d993ea8bc::t_31b1d9bd758c96 23
+src/main.ts
+  s_e9a16d993ea8bc::t_ece5f3f3ffdd96 1626-1628,1635-1637,1645-1647,1649-1654
+  s_e9a16d993ea8bc::t_31b1d9bd758c96 2794
+  s_e9a16d993ea8bc::t_a55fb9aec06f70 482,1607-1622
+  s_e9a16d993ea8bc::t_d91ad34415c7fc 59,180,214-218,343,1624-1625,1629,1638,1640-1644
+  s_e9a16d993ea8bc::t_aef2f2bc52fc72 320,2751
+  s_e9a16d993ea8bc::t_9b5b8b46066e80 1623
+  s_e9a16d993ea8bc::t_21259ba1600dd4 41-42,183,186,223,226
+  s_e9a16d993ea8bc::t_c0d576f51b2995 1436,1447,1630-1634,1639,1648
+src-tauri/src/desktop.rs
+  s_e9a16d993ea8bc::t_31b1d9bd758c96 2027
+  s_e9a16d993ea8bc::t_21259ba1600dd4 1066,1069,2012,2017,2113,2116,2284,2287,3693-3696,3831-3834,3843-3846
+src/idleActions.ts
+  s_e9a16d993ea8bc::t_d91ad34415c7fc 2,42,143,646,673-674
+  s_e9a16d993ea8bc::t_21259ba1600dd4 15-16,46,49,135,138,650,653,687-690,699-702
+src/bearScene.ts
+  s_e9a16d993ea8bc::t_cda6bfd8c5379a 3,677,709,1443
+  s_e9a16d993ea8bc::t_d91ad34415c7fc 2,459,507-509,526,676,678,708,710,1144,1221,1441-1442,1444-1447
+  s_e9a16d993ea8bc::t_4897e1aac365c3 1274-1275,1277
+  s_e9a16d993ea8bc::t_94e1e67550e4e7 301,1162,1269,1315
+  s_e9a16d993ea8bc::t_7b5fdf486fc8d0 1159-1161,1314
+  s_e9a16d993ea8bc::t_f7f9fccf7880a5 707,1158
+  s_e9a16d993ea8bc::t_21259ba1600dd4 25-26,257-272,486,489,497,527,538,545,591,593,696-698,724,1152,1155,1411-1412,1417-1418
+src/aiMotion.ts
+  s_e9a16d993ea8bc::t_f9236880643ca2 1-2,4-25,29-37,41,46-48,50-57,59-67,72-88
+  s_e9a16d993ea8bc::t_8cf727a6c3230c 3,26-28,58,68-71
+  s_e9a16d993ea8bc::t_e6aabb5ba53ab9 38-40,42-45,49
+src/characters/builtin/runtime.ts
+  s_e9a16d993ea8bc::t_d91ad34415c7fc 5-6,109,120
+  s_e9a16d993ea8bc::t_a55fb9aec06f70 108,111-119
+  s_e9a16d993ea8bc::t_8cf727a6c3230c 110
+src/aiGestures.ts
+  s_e9a16d993ea8bc::t_024f7728a62365 1-2,4-22,24-40,42-65,67,70,72,75,77-79,84,86-94,96-103,105-112,114-142,145-149,151-153,155-159,181-182
+  s_e9a16d993ea8bc::t_a55fb9aec06f70 3,23,166,176
+  s_e9a16d993ea8bc::t_8cf727a6c3230c 113
+  s_e9a16d993ea8bc::t_cda6bfd8c5379a 41,69,71,76,80-83,85,95,104,150,154,160-165,167-175,177-180
+  s_e9a16d993ea8bc::t_e6aabb5ba53ab9 66,68,73-74,143-144
+src/overEarHeadphones.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 8,11,16,19
+src/airpodsMax.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 120-138,144,147-148,153-165,210-217,433,438-450,452-453
+scripts/check-headphones.mjs
+  s_e9a16d993ea8bc::t_21259ba1600dd4 48
+pet-menu.html
+  s_e9a16d993ea8bc::t_21259ba1600dd4 45,51
+src/cheekPinch.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 714-715,821
+src/drumstick.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 276-282,285,379-384
+README.md
+  s_e9a16d993ea8bc::t_21259ba1600dd4 153-154,163
+scripts/check-character-actions.mjs
+  s_e9a16d993ea8bc::t_21259ba1600dd4 383,385-386,399,402,404
+  s_e9a16d993ea8bc::t_71a8f28fc2e6e6 31-43
+src/cola.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 1-380
+src/characters/builtin/actions.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 19,22,71-79,92-100
+src/cookie.ts
+  s_e9a16d993ea8bc::t_21259ba1600dd4 1-354
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "4a7f6f9baa2296e89cac5c5f69bc918da4c72b1e",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_107533c56956fc": 65,
+    "t_549c41f304d931": 65,
+    "t_c1783e4ce08576": 65
+  }
+}

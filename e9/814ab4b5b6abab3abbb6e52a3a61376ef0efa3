@@ -1,0 +1,41 @@
+README.md
+  s_e77b75bfd83b41::t_49691663832a6d 146
+src/life/director.ts
+  s_e77b75bfd83b41::t_54eb72b1fe8fb8 14,28,57,111-112,116,126,139-140,145,159-160,182-185,188-191,196,201,207,213
+  s_e77b75bfd83b41::t_e94ef8e3f80455 202
+scripts/check-life.mjs
+  s_e77b75bfd83b41::t_be00f4d8afefee 67-84
+  s_e77b75bfd83b41::t_54eb72b1fe8fb8 58-59
+src/main.ts
+  s_e77b75bfd83b41::t_54eb72b1fe8fb8 720,2154
+  s_e77b75bfd83b41::t_24fe956fd0ebeb 719
+docs/character-life-plan.md
+  s_e77b75bfd83b41::t_49691663832a6d 27,117,134,188
+src/bearScene.ts
+  s_e77b75bfd83b41::t_54eb72b1fe8fb8 739-740
+scripts/check-desktop-ui.mjs
+  s_e77b75bfd83b41::t_9697c970e8a122 361,371-374,376-383
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "e9814ab4b5b6abab3abbb6e52a3a61376ef0efa3",
+  "prompts": {},
+  "sessions": {
+    "s_e77b75bfd83b41": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d67d-932d-7f32-8f6b-e880e099fcaf",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1dd8e2f658f2bd": 7,
+    "t_49691663832a6d": 8,
+    "t_54eb72b1fe8fb8": 8,
+    "t_be00f4d8afefee": 8,
+    "t_f4df00fa13e6f7": 7
+  }
+}

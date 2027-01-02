@@ -1,0 +1,24 @@
+docs/character-life-plan.md
+  s_e77b75bfd83b41::t_c7268a0db2dd17 111-223
+  s_e77b75bfd83b41::t_8fc415b8229336 5
+  s_e77b75bfd83b41::t_3ee1ea92738d6e 1-4,6,20-110
+  s_e77b75bfd83b41::t_cd50e5e3758826 7-19
+README.md
+  s_e77b75bfd83b41::t_cd50e5e3758826 142-150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "e7a53448fa1103d66735fa4fed84c931cb6eae3c",
+  "prompts": {},
+  "sessions": {
+    "s_e77b75bfd83b41": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d67d-932d-7f32-8f6b-e880e099fcaf",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  }
+}

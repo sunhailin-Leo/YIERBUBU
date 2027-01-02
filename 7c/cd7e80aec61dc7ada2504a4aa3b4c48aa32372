@@ -1,0 +1,23 @@
+package.json
+  s_e77b75bfd83b41::t_a9ef1b86d3ced3 10
+scripts/check-life.mjs
+  s_e77b75bfd83b41::t_a9ef1b86d3ced3 1-65
+scripts/check-desktop-ui.mjs
+  s_e77b75bfd83b41::t_e107fe8feee7a6 165,176,275-278,349-407,2869-2873
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "7ccd7e80aec61dc7ada2504a4aa3b4c48aa32372",
+  "prompts": {},
+  "sessions": {
+    "s_e77b75bfd83b41": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d67d-932d-7f32-8f6b-e880e099fcaf",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  }
+}

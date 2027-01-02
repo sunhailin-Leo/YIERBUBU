@@ -1,0 +1,31 @@
+src-tauri/src/ai/webview_smoke.rs
+  s_e9a16d993ea8bc::t_1c841be3c6f25b 42-47,113-114
+  s_e9a16d993ea8bc::t_cc178006171821 33,115,137,140-141
+src-tauri/tauri.windows.conf.json
+  s_e9a16d993ea8bc::t_d36f2182235a63 2
+src-tauri/tauri.conf.json
+  s_e9a16d993ea8bc::t_d36f2182235a63 8
+src-tauri/src/ai/webview_smoke.js
+  s_e9a16d993ea8bc::t_ca2d10c7013dc7 1-8,14-17,26-30,60-65,68-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "623ff46093ac45fa70c1fbde538be182fca09c2c",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1c841be3c6f25b": 81,
+    "t_6aa229ad7b40fe": 81,
+    "t_d36f2182235a63": 81
+  }
+}

@@ -1,0 +1,77 @@
+src/keyboard.ts
+  s_e9a16d993ea8bc::t_cd7c156310d03d 729-730,849-879,886,889,892-893,895-897,899-901,954-956,999,1028,1034-1042,1044,1046,1070-1071,1079-1080,1109,1123-1126
+src/entranceWork.ts
+  s_e9a16d993ea8bc::t_3639d87ad512d6 7,1088-1160,1167
+scripts/render-pixels.js
+  s_e9a16d993ea8bc::t_e9bc3d82a27cf6 269-271,273-310
+  s_e9a16d993ea8bc::t_1a86cf470e0304 314-335,338-348,358-360,444
+  s_e9a16d993ea8bc::t_2b7b386b2b9bfc 272,336-337,349-357
+src/bearScene.ts
+  s_e9a16d993ea8bc::t_c01a2f5006fd3b 1085,1090-1091,1193-1198,1203,1296,1300
+src/main.ts
+  s_e9a16d993ea8bc::t_5ce458c34d2b46 953-954
+  s_e9a16d993ea8bc::t_25fbaae755ecd4 845
+src/teamScene.ts
+  s_e9a16d993ea8bc::t_eabaec51056279 4,7,33,36,85-89
+  s_e9a16d993ea8bc::t_2b7b386b2b9bfc 2,5,22-26
+scripts/check-character-actions.mjs
+  s_e9a16d993ea8bc::t_7528848e26bc9e 85,129-146
+src/teamShow.ts
+  s_e9a16d993ea8bc::t_db98c9ebbefc92 6,16-17,46-47,666,675,682,685,702,721,732-733
+scripts/check-rendering.sh
+  s_e9a16d993ea8bc::t_5449321db31856 44,53
+  s_e9a16d993ea8bc::t_0e9875ec792ab1 51-52
+  s_e9a16d993ea8bc::t_2b7b386b2b9bfc 50
+src/entranceMotion.ts
+  s_e9a16d993ea8bc::t_ab1ed035229855 2,51-61
+  s_e9a16d993ea8bc::t_d2c5b99e896973 5,7
+  s_e9a16d993ea8bc::t_4077020f961108 3-4
+src/characters/builtin/artwork.ts
+  s_e9a16d993ea8bc::t_8e9a48d062304f 5
+src/characters/builtin/runtime.ts
+  s_e9a16d993ea8bc::t_f2f0b7556b36e3 146
+  s_e9a16d993ea8bc::t_d2c5b99e896973 72-76,245,247
+src/characters/builtin/actions.ts
+  s_e9a16d993ea8bc::t_d2c5b99e896973 3
+src/sceneTiming.ts
+  s_e9a16d993ea8bc::t_d2c5b99e896973 1-13
+src/teamMotion.ts
+  s_e9a16d993ea8bc::t_d2c5b99e896973 2
+src/exitMotion.ts
+  s_e9a16d993ea8bc::t_d2c5b99e896973 2,4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "b7a1ec9b9f0fdabc3134c9942d1752a747ad7f4f",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0e9875ec792ab1": 106,
+    "t_1a86cf470e0304": 106,
+    "t_25fbaae755ecd4": 3,
+    "t_2b7b386b2b9bfc": 3,
+    "t_3639d87ad512d6": 105,
+    "t_4077020f961108": 3,
+    "t_5449321db31856": 105,
+    "t_5ce458c34d2b46": 105,
+    "t_7528848e26bc9e": 106,
+    "t_ab1ed035229855": 106,
+    "t_b23a034bfbe5e9": 3,
+    "t_c01a2f5006fd3b": 105,
+    "t_cd7c156310d03d": 105,
+    "t_d2c5b99e896973": 3,
+    "t_db98c9ebbefc92": 105,
+    "t_e9bc3d82a27cf6": 105,
+    "t_eabaec51056279": 106
+  }
+}

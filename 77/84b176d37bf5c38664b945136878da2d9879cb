@@ -1,0 +1,57 @@
+src/keyboard.ts
+  s_e9a16d993ea8bc::t_cd7c156310d03d 729-730,849-879,886,889,892-893,895-897,899-901,954-956,999,1028,1034-1042,1044,1046,1070-1071,1079-1080,1109,1123-1126
+src/entranceWork.ts
+  s_e9a16d993ea8bc::t_3639d87ad512d6 7,1088-1160,1167
+scripts/render-pixels.js
+  s_e9a16d993ea8bc::t_e9bc3d82a27cf6 269-310
+  s_e9a16d993ea8bc::t_1a86cf470e0304 314-352,436
+src/bearScene.ts
+  s_e9a16d993ea8bc::t_c01a2f5006fd3b 1041,1046-1047,1149-1154,1159,1252,1256
+src/main.ts
+  s_e9a16d993ea8bc::t_5ce458c34d2b46 834-837,846,956-957
+src/teamScene.ts
+  s_e9a16d993ea8bc::t_eabaec51056279 4-5,7,30,33,82-86
+scripts/check-character-actions.mjs
+  s_e9a16d993ea8bc::t_7528848e26bc9e 33,77-94
+src/teamShow.ts
+  s_e9a16d993ea8bc::t_db98c9ebbefc92 6,16-17,46-47,670,679,686,689,706,725,736-737
+scripts/check-rendering.sh
+  s_e9a16d993ea8bc::t_5449321db31856 44,50,53
+  s_e9a16d993ea8bc::t_0e9875ec792ab1 51-52
+src/entranceMotion.ts
+  s_e9a16d993ea8bc::t_ab1ed035229855 2,56-66
+src/characters/builtin/artwork.ts
+  s_e9a16d993ea8bc::t_8e9a48d062304f 5
+src/characters/builtin/runtime.ts
+  s_e9a16d993ea8bc::t_f2f0b7556b36e3 142,233,237
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "7784b176d37bf5c38664b945136878da2d9879cb",
+  "prompts": {},
+  "sessions": {
+    "s_e9a16d993ea8bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a249c5-7d23-76f1-9329-504930dd34ca",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "凡境 <sunhailin.shl@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0e9875ec792ab1": 106,
+    "t_1a86cf470e0304": 106,
+    "t_3639d87ad512d6": 105,
+    "t_5449321db31856": 105,
+    "t_5ce458c34d2b46": 105,
+    "t_7528848e26bc9e": 106,
+    "t_ab1ed035229855": 106,
+    "t_c01a2f5006fd3b": 105,
+    "t_cd7c156310d03d": 105,
+    "t_db98c9ebbefc92": 105,
+    "t_e9bc3d82a27cf6": 105,
+    "t_eabaec51056279": 106
+  }
+}
