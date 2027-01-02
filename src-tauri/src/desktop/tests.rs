@@ -1167,3 +1167,21 @@ fn falls_back_cleanly_when_active_pack_model_is_corrupted_on_disk_at_restart() {
 
     let _ = fs::remove_dir_all(&root);
 }
+
+#[test]
+fn character_life_is_opt_in_and_round_trips() {
+    let mut prefs: Preferences = serde_json::from_str("{}").unwrap();
+    assert!(!prefs.character_life && !prefs.life_pair && !prefs.life_memory);
+    for key in ["characterLife", "lifePair", "lifeMemory"] {
+        let change = serde_json::json!({ "kind": key, "value": true });
+        match serde_json::from_value(change).unwrap() {
+            PreferenceChange::CharacterLife(v) => prefs.character_life = v,
+            PreferenceChange::LifePair(v) => prefs.life_pair = v,
+            PreferenceChange::LifeMemory(v) => prefs.life_memory = v,
+            _ => panic!("unexpected preference"),
+        }
+    }
+    let restored: Preferences =
+        serde_json::from_value(serde_json::to_value(prefs).unwrap()).unwrap();
+    assert!(restored.character_life && restored.life_pair && restored.life_memory);
+}

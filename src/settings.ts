@@ -773,6 +773,9 @@ function preferenceFor(input: EventTarget | null): PreferenceChange | undefined 
       return { kind: 'character', value: input.value === '布布' ? '布布' : '一二' };
     case 'alwaysOnTop':
     case 'keyProjection':
+    case 'characterLife':
+    case 'lifePair':
+    case 'lifeMemory':
     case 'powerSaving':
     case 'overFullscreen':
       return { kind: input.name, value: input.checked };
@@ -915,6 +918,10 @@ form.addEventListener('change', (event) => {
     if (change.kind === 'trayIconStyle') {
       if (ok) savedTrayIconStyle = change.value;
       else if (trayIconSelect.value === change.value) trayIconSelect.value = savedTrayIconStyle;
+    }
+    if (!ok && (change.kind === 'characterLife' || change.kind === 'lifePair' || change.kind === 'lifeMemory')) {
+      const toggle = form.querySelector<HTMLInputElement>(`input[name="${change.kind}"]`);
+      if (toggle?.checked === change.value) toggle.checked = !change.value;
     }
     if (!ok && change.kind === 'powerSaving' && powerSavingInput.checked === change.value) {
       powerSavingInput.checked = !change.value;

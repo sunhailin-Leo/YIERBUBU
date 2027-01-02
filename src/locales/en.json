@@ -1,4 +1,8 @@
 {
+  "仅内置角色。双人和记忆需开启生命感。记忆保存在本机，关闭记忆会清除数据。": "Built-in characters only. Both options require lifelike behavior. Turning off memory clears its local data.",
+  "记住亲密度与活跃时段": "Remember bonding and active hours",
+  "常驻双人模式": "Keep both characters at the desk",
+  "角色生命感": "Lifelike behavior",
   "桌宠快捷菜单": "Pet menu",
   "设置…": "Settings…",
   "让布布交班": "Switch to Bubu",

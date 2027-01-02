@@ -377,6 +377,9 @@ pub fn set_pet_preference(
                 file.saved.preferences.headphones = update.enabled;
             }
         }
+        PreferenceChange::CharacterLife(value) => file.saved.preferences.character_life = value,
+        PreferenceChange::LifePair(value) => file.saved.preferences.life_pair = value,
+        PreferenceChange::LifeMemory(value) => file.saved.preferences.life_memory = value,
         PreferenceChange::DevicesFacePet(value) => file.saved.preferences.devices_face_pet = value,
         PreferenceChange::KeyboardLayout(value) => file.saved.preferences.keyboard_layout = value,
         PreferenceChange::UpdateMode(value) => file.saved.preferences.update_mode = value,

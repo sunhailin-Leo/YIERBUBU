@@ -37,6 +37,9 @@ export interface PetPreferences {
   powerSaving?: boolean;
   headphones?: boolean;
   accessories?: Readonly<Record<string, SavedAccessoryState>>;
+  characterLife?: boolean;
+  lifePair?: boolean;
+  lifeMemory?: boolean;
   devicesFacePet: boolean;
   keyboardLayout: KeyboardLayout;
   updateMode: UpdateMode;
