@@ -358,7 +358,7 @@ function installPetMock(pack, mac = false, testCollaboration = false, testLife =
           }));
           pointer('pointerdown', 145, 1);
           pointer('pointermove', 170, 1);
-          tick(350);
+          tick(180);
           pointer(type, 170, 0);
         };
         const bond = () => JSON.parse(localStorage.getItem('pet-life-v1')).一二.bond;
@@ -368,11 +368,19 @@ function installPetMock(pack, mac = false, testCollaboration = false, testLife =
         tick(600);
         check(bond() === 0, 'Cancelled touch counted');
         drag('pointerup');
-        tick(600);
-        check(bond() === 1 && pixels() !== resting, 'Missing follow-up gesture, bond=' + bond());
+        // A global event can arrive between local pointerup and the end of the release animation.
+        emit('pet-input', { kind: 'mouseButton', button: 'left', down: true });
+        tick(50);
+        emit('pet-input', { kind: 'mouseButton', button: 'left', down: false });
         emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: true });
-        tick(150);
-        check(pixels() !== resting, 'Typing did not interrupt the gesture');
+        tick(800);
+        const eyes = () => ctx.getImageData(90, 380, 110, 65).data;
+        const responding = eyes();
+        check(bond() === 1 && pixels() !== resting, 'Missing follow-up gesture, bond=' + bond());
+        tick(1050);
+        const typing = eyes();
+        check(responding.some((v, i) => v !== typing[i]), 'Held key suppressed the eye response');
+        check(pixels() !== resting, 'Key released early during the response');
         emit('pet-input', { kind: 'backgroundKey', code: 'KeyF', down: false });
         tick(2000);
         check(layout() && pixels() === resting, 'Did not return to resting pose');

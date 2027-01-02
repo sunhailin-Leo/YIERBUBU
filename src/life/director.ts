@@ -11,6 +11,7 @@ export interface Expression {
   ear?: number;
   look?: number;
   puff?: number;
+  pout?: number;
 }
 export const partner = (who: Character) => who === '一二' ? '布布' : '一二';
 type Beat = 'blink' | 'look' | 'nap' | 'touch' | 'pinch' | 'welcome' | 'glance';
@@ -24,7 +25,7 @@ export class Director {
   history?: HistoryStore;
   private beat?: { kind: Beat; at: number; length: number; direction: number };
   private lastTouch?: { at: number; pinch: boolean };
-  private cooldown = 0;
+  private cooldown = { touch: 0, pinch: 0 };
   private lastInput = -1;
   private nextGlance = 0;
   private welcomeUntil = 0;
@@ -53,7 +54,7 @@ export class Director {
     this.stop();
     this.lastTouch = undefined;
     this.lastInput = -1;
-    this.cooldown = 0;
+    this.cooldown = { touch: 0, pinch: 0 };
     this.welcomeUntil = 0;
     this.nextGlance = 0;
     this.finish = undefined;
@@ -90,9 +91,6 @@ export class Director {
     if (this.lastInput >= 0 && now - this.lastInput > 15 * 60_000) {
       this.welcomeUntil = now + 3000;
       this.wake();
-    } else if (this.beat && this.beat.kind === 'look') {
-      this.beat = undefined;
-      this.wake();
     }
     // Bucket bursts of pointer events without resampling time or writing on each movement.
     if (this.lastInput >= 0 && now - this.lastInput < 250) return;
@@ -110,12 +108,12 @@ export class Director {
     const mood = this.moods[who];
     mood.advance(now);
     mood.warmth = Math.max(0, Math.min(1, mood.warmth + (pinch ? -.2 : .4)));
-    if (now < this.cooldown) return;
+    const kind = pinch ? 'pinch' : 'touch';
+    if (now < this.cooldown[kind]) return;
     if (this.lastTouch?.pinch === pinch && now - this.lastTouch.at <= 12_000) {
       if (!pinch) this.history?.sample(who, now, true);
       this.lastTouch = undefined;
-      this.cooldown = now + 45_000;
-      this.play(pinch ? 'pinch' : 'touch', now + 300, who === '一二' ? 900 : 560, direction);
+      this.play(kind, now + 300, who === '一二' ? 1050 : 850, direction);
     } else this.lastTouch = { at: now, pinch };
   }
 
@@ -125,7 +123,7 @@ export class Director {
   }
 
   canGlance(now: number) {
-    return !this.beat && now >= this.cooldown && now >= this.nextGlance;
+    return !this.beat && now >= this.nextGlance;
   }
 
   hover(now: number, direction: number) {
@@ -138,12 +136,13 @@ export class Director {
 
   interrupt() {
     this.welcomeUntil = 0;
-    if (this.beat && this.beat.kind !== 'nap' && this.beat.kind !== 'blink') this.stop();
+    // Keyboard and mouse input own the paws, but do not cancel facial feedback.
+    if (this.beat?.kind === 'welcome' || this.beat?.kind === 'glance') this.stop();
   }
 
   get moving() { return !!this.beat; }
 
-  frame(who: Character, now: number, busy: boolean) {
+  frame(who: Character, now: number, busy: boolean, mouseMoving = false) {
     if (this.welcomeUntil > now && !busy && !this.beat) {
       this.welcomeUntil = 0;
       this.play('welcome', now, 920);
@@ -157,8 +156,8 @@ export class Director {
         guest.advance(t);
         const hour = new Date().getHours();
         const tired = (hour >= 23 || hour < 5) && !this.history?.familiar(partner(who), hour);
-        if (this.pair && t >= this.nextPair && t - this.lastInput > 2000) {
-          const nap = tired || guest.fatigue > .6 || Math.random() < .3;
+        if (this.pair && t >= this.nextPair) {
+          const nap = t - this.lastInput > 2000 && (tired || guest.fatigue > .6 || Math.random() < .3);
           this.play(nap ? 'nap' : 'look', t, nap ? 6200 : 1600);
           this.nextPair = t + 45_000;
         } else this.play('blink', t, 380);
@@ -180,28 +179,38 @@ export class Director {
         host.ear = 2 * a;
         host.dip = this.moods[who].fatigue * 5 * a;
       }
-    } else if (!busy) {
+    } else {
+      if ((beat.kind === 'touch' || beat.kind === 'pinch') && a > .1) {
+        this.cooldown[beat.kind] = beat.at + 2000;
+      }
       switch (beat.kind) {
         case 'look':
-          host.look = 8 * a;
-          host.tilt = 4 * a;
+          if (!busy) {
+            host.look = 8 * a;
+            host.tilt = 4 * a;
+          }
           guest.look = -7 * envelope((p - .15) / .85);
           guest.tilt = guest.look * .6;
           break;
         case 'glance':
+          if (busy) break;
           host.look = beat.direction * a * 6;
           host.tilt = host.look * .7;
           break;
         case 'pinch':
+          host.pout = a;
+          if (busy || mouseMoving) break;
           host.puff = a;
           host.lean = -beat.direction * 4 * a;
           break;
         case 'welcome':
+          if (busy) break;
           host.dip = -Math.abs(Math.sin(p * Math.PI * 2)) * a * (5 + affinity * 5);
           host.ear = 4 * a;
           break;
         case 'touch':
           host.lid = (.65 + .3 * this.moods[who].warmth) * a;
+          if (busy) break;
           host.lean = who === '一二' ? beat.direction * (4 + 3 * affinity) * a : 0;
           host.tilt = host.lean * .7;
           host.dip = who === '布布' ? 4 * a : 0;

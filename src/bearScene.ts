@@ -736,8 +736,8 @@ function drawHead(
     }
     if (phone && phone.browAlpha > 0.01) drawPhoneBrows(ctx, phone.browAlpha);
     if (cola && cola.browAlpha > 0.01) drawColaBrows(ctx, cola.browAlpha, cola.suck);
-    if (rub.expression?.puff) {
-      drawNuzzleMouth(ctx, rub.expression.puff);
+    if (rub.expression?.pout) {
+      drawNuzzleMouth(ctx, rub.expression.pout);
     } else if (nuzzle?.pout) {
       drawNuzzleMouth(ctx, nuzzle.pout);
     } else if (whistle) {

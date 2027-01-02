@@ -716,7 +716,8 @@ async function startBearScene(
   // The companion borrows the built-in renderer only. It never owns input, timers or a second window.
   function paintDesk(frame: MemberFrame, now: number) {
     const expressions = allowExpression() && !headRub.amount && !cheekPinch.amount
-      ? life?.frame(character, now, !!inputs.size || !!paws.typingReady || !!hasHeldMouseButton()) : undefined;
+      ? life?.frame(character, now, !!inputs.size || !!paws.typingReady || !!hasHeldMouseButton(), !!paws.mouseSwing)
+      : undefined;
     const hostRub: HeadRubMotion = expressions ? { ...headRub, expression: expressions.host } : headRub;
     if (!paired) {
       hitRegions = runtimeHost.draw(ctx, expressions ? { ...frame, headRub: hostRub } : frame);
@@ -2150,7 +2151,7 @@ async function startBearScene(
     if (life?.enabled && gesture?.pointerId === event.pointerId && event.type === 'pointerup') {
       updateGestureOffset(gesture);
       const now = performance.now();
-      if (now - gesture.started >= 250 && (gesture.travel ?? 0) >= headRubRadius * .15 * (paired ? deskScale : 1)) {
+      if (now - gesture.started >= 150 && (gesture.travel ?? 0) >= headRubRadius * .10 * (paired ? deskScale : 1)) {
         life.touch(character, now, gesture === cheekPinchGesture, Math.sign(gesture.offset.x));
       }
     }

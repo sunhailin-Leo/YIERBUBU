@@ -55,7 +55,8 @@ for (const who of ['一二', '布布']) {
   assert.ok(response.host.lid > .8);
   assert.equal(response.host.lean > 0, who === '一二');
   life.interrupt();
-  assert.equal(life.moving, false);
+  assert.equal(life.moving, true);
+  life.stop();
   life.touch(who, 14000, false, 1);
   assert.equal(life.moving, false);
   life.configure({ characterLife: false });
@@ -63,3 +64,21 @@ for (const who of ['一二', '布布']) {
   assert.equal(life.pair, false);
 }
 console.log('PASS character life: fatigue, preferences, recovery, weighted selection, history and reactions');
+
+const sync = new Director(() => {});
+sync.configure({ characterLife: true });
+sync.touch('一二', 1000, false, 1);
+sync.touch('一二', 2000, false, 1);
+sync.interrupt();
+assert.ok(sync.moving, 'a background key during release swallowed the response');
+assert.ok(sync.frame('一二', 2600, true).host.lid > .7, 'typing hid the eye response');
+sync.touch('一二', 3000, true, -1);
+sync.touch('一二', 3500, true, -1);
+assert.ok(sync.frame('一二', 4100, true).host.pout, 'pinch should retain the mouth while typing');
+assert.ok(!sync.frame('一二', 4100, true).host.puff, 'typing must keep both paws available');
+sync.stop();
+sync.touch('一二', 5000, false, 1);
+sync.touch('一二', 5500, false, 1);
+assert.ok(sync.moving, 'pinch suppressed the next head rub');
+sync.stop();
+console.log('PASS keyboard and gesture overlap');
